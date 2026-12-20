@@ -1,0 +1,88 @@
+# SELinux policy module for the SuperSudoku server.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# The server runs in supersudoku_t. It may bind its own ports, read its
+# configuration and certificates, and write only /var/lib/supersudoku (the
+# top 10 lists). It cannot execute anything, connect out, or read other
+# services' files.
+policy_module(supersudoku, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type supersudoku_t;
+type supersudoku_exec_t;
+init_daemon_domain(supersudoku_t, supersudoku_exec_t)
+
+type supersudoku_etc_t;
+files_config_file(supersudoku_etc_t)
+
+type supersudoku_cert_t;
+files_type(supersudoku_cert_t)
+
+type supersudoku_var_lib_t;
+files_type(supersudoku_var_lib_t)
+
+# public port(s):  semanage port -a -t supersudoku_port_t -p tcp 8080
+type supersudoku_port_t;
+corenet_port(supersudoku_port_t)
+
+type supersudoku_unit_file_t;
+systemd_unit_file(supersudoku_unit_file_t)
+
+########################################
+# Policy
+########################################
+
+allow supersudoku_t self:process { signal_perms getsched setcap getcap };
+# setuid/setgid: only used when started as root without systemd (the server
+# then switches to the "supersudoku" user itself); net_bind_service for 80/443.
+allow supersudoku_t self:capability { net_bind_service setpcap setuid setgid };
+dontaudit supersudoku_t self:capability { dac_override dac_read_search sys_admin sys_resource };
+allow supersudoku_t self:fifo_file rw_fifo_file_perms;
+allow supersudoku_t self:unix_dgram_socket create_socket_perms;
+
+allow supersudoku_t self:tcp_socket create_stream_socket_perms;
+corenet_tcp_bind_generic_node(supersudoku_t)
+allow supersudoku_t supersudoku_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(supersudoku_t)
+corenet_tcp_bind_http_cache_port(supersudoku_t)
+corenet_sendrecv_all_client_packets(supersudoku_t)
+
+read_files_pattern(supersudoku_t, supersudoku_etc_t, supersudoku_etc_t)
+list_dirs_pattern(supersudoku_t, supersudoku_etc_t, supersudoku_etc_t)
+read_files_pattern(supersudoku_t, supersudoku_cert_t, supersudoku_cert_t)
+read_lnk_files_pattern(supersudoku_t, supersudoku_cert_t, supersudoku_cert_t)
+list_dirs_pattern(supersudoku_t, supersudoku_cert_t, supersudoku_cert_t)
+manage_files_pattern(supersudoku_t, supersudoku_var_lib_t, supersudoku_var_lib_t)
+manage_dirs_pattern(supersudoku_t, supersudoku_var_lib_t, supersudoku_var_lib_t)
+files_var_lib_filetrans(supersudoku_t, supersudoku_var_lib_t, { dir file })
+
+kernel_read_system_state(supersudoku_t)
+kernel_read_kernel_sysctls(supersudoku_t)
+dev_read_urand(supersudoku_t)
+dev_read_rand(supersudoku_t)
+dev_rw_null(supersudoku_t)
+files_read_etc_files(supersudoku_t)
+miscfiles_read_localization(supersudoku_t)
+sysnet_read_config(supersudoku_t)
+logging_send_syslog_msg(supersudoku_t)
+fs_getattr_all_fs(supersudoku_t)
+auth_read_passwd(supersudoku_t)
+
+optional_policy(`
+	miscfiles_read_generic_certs(supersudoku_t)
+')
+
+# Let's Encrypt live/archive directories, when the certificate is used in place
+optional_policy(`
+	gen_require(`
+		type cert_t;
+	')
+	read_files_pattern(supersudoku_t, cert_t, cert_t)
+	read_lnk_files_pattern(supersudoku_t, cert_t, cert_t)
+')
+
+# explicitly never: executing files, writing the configuration
+neverallow supersudoku_t supersudoku_etc_t:file { write append };

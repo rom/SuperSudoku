@@ -1,0 +1,11 @@
+# Reloads SuperSudoku when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:  systemctl enable --now supersudoku-certs-reload.path
+[Unit]
+Description=Watch the SuperSudoku TLS certificate for changes
+
+[Path]
+PathChanged=/etc/supersudoku/tls/fullchain.pem
+Unit=supersudoku-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

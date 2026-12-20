@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the SuperSudoku TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload supersudoku.service

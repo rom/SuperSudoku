@@ -1,0 +1,7 @@
+/usr/local/bin/supersudoku                    --  gen_context(system_u:object_r:supersudoku_exec_t,s0)
+/etc/supersudoku(/.*)?                            gen_context(system_u:object_r:supersudoku_etc_t,s0)
+/etc/supersudoku/tls(/.*)?                        gen_context(system_u:object_r:supersudoku_cert_t,s0)
+/var/lib/supersudoku(/.*)?                        gen_context(system_u:object_r:supersudoku_var_lib_t,s0)
+/var/lib/private/supersudoku(/.*)?                gen_context(system_u:object_r:supersudoku_var_lib_t,s0)
+/usr/lib/systemd/system/supersudoku.*         --  gen_context(system_u:object_r:supersudoku_unit_file_t,s0)
+/etc/systemd/system/supersudoku.*             --  gen_context(system_u:object_r:supersudoku_unit_file_t,s0)
