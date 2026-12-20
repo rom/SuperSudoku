@@ -81,10 +81,13 @@ header.bar h2 { margin: 0; font-size: 1.8rem; color: var(--gold-l); text-shadow:
 /* ------------------------------------------------------------ title */
 .title { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; min-height: 100%; padding-left: max(2rem, 6vw); }
 .logo { margin-top: max(1rem, 5vh); position: relative; }
-.logo .kanji { position: absolute; left: -.2em; top: -.45em; font-size: 7rem; color: var(--red); opacity: .28; font-weight: 700; letter-spacing: -.05em; z-index: -1; }
+.logo .kanji { position: absolute; left: -.2em; top: -.45em; font-size: 7rem; color: var(--red); opacity: .2; font-weight: 700; letter-spacing: -.05em; z-index: -1; }
+.logo::before { content: ''; position: absolute; inset: -1.2rem -2rem -.6rem; z-index: -2; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,8,4,.55), rgba(20,8,4,0)); pointer-events: none; }
 .logo h1 { margin: 0; font-size: clamp(2.6rem, 7vmin, 6rem); line-height: 1; font-weight: 700; letter-spacing: .01em; text-shadow: 0 .3rem 1rem rgba(0,0,0,.65); }
 .logo .super { color: var(--gold-l); }
-.logo .sudoku { color: #fff; margin-left: .15em; background: linear-gradient(180deg, #fff, #ffd9c9 60%, #f08a6e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.logo .sudoku { color: #fff; margin-left: .15em; background: linear-gradient(180deg, #fff, #ffd9c9 60%, #f08a6e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 .12rem 0 #5a1d10) drop-shadow(0 .2rem .6rem rgba(0,0,0,.7)); }
+.logo .super { -webkit-text-stroke: .02em #5a3a08; paint-order: stroke fill; }
 .logo .tag { margin: .5rem 0 0; color: var(--washi); opacity: .9; font-size: 1.1rem; text-shadow: 0 .1rem .4rem rgba(0,0,0,.8); }
 .menu { display: flex; flex-direction: column; gap: .6rem; margin-top: 2rem; width: min(26rem, 88vw); }
 .menu .btn { width: 100%; }

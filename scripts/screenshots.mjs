@@ -83,7 +83,7 @@ async function main() {
     if (want('help')) { await page.click('text=Help'); await page.click('text=Variants'); await shot(page, 'help'); await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
     if (want('top10')) {
       await page.evaluate(async () => {
-        const names = ['Ada', 'Kenji', 'Saga', 'Hiro', 'Elsa', 'Yumi', 'Olle', 'Mika'];
+        const names = ['Ada', 'Kenji', 'Saga', 'Hiro', 'Elsa']; // stays under the default 6 submissions per minute
         for (let i = 0; i < names.length; i++) {
           const level = 40 - i * 4, sec = 40 * 600;
           await fetch('api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -167,6 +167,17 @@ async function main() {
     const { ctx, page } = await open({ width: 3840, height: 2160 });
     await freeGame(page, { variant: 'antiknight', difficulty: 'hard', ruleset: 'standard', scene: 'garden', seed: 12 }, {});
     await shot(page, 'tv', 3500);
+    await ctx.close();
+  }
+
+  // ---- arcade launcher cover (960×600), saved next to the catalog entry
+  if (want('cover')) {
+    const { ctx, page } = await open({ width: 960, height: 600 });
+    await freeGame(page, { variant: 'classic', difficulty: 'normal', ruleset: 'zen', scene: 'garden', seed: 42 }, { fill: 0.3, notes: 0 });
+    await page.evaluate(() => { document.querySelector('#hud').style.visibility = 'hidden'; document.querySelector('#bubbles').style.visibility = 'hidden'; window.__supersudoku.board.cursor = false; });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: join(out, '..', '..', 'deploy', 'arcade', 'supersudoku.jpg'), type: 'jpeg', quality: 88 });
+    console.log('wrote cover');
     await ctx.close();
   }
 
