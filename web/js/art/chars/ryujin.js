@@ -46,6 +46,8 @@ function vg(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1
 
 // --------------------------------------------------------------------------- body
 
+const wid0 = (u) => (u < 0.3 ? lerp(16, 104, Math.pow(u / 0.3, 0.7)) : lerp(104, 78, (u - 0.3) / 0.7)) / 2;
+
 /** Spine of the coiled body: returns arrays of points, widths and depth (-1 back .. 1 front). */
 function buildSpine(s, P, t, coilK, riseK) {
   const pts = [], wid = [], dep = [];
@@ -58,7 +60,8 @@ function buildSpine(s, P, t, coilK, riseK) {
     const amp = (175 - u * 95) * P.amp * coilK + Math.sin(t * 1.3 + u * 5) * 6 * P.sway;
     let x = Math.sin(a) * amp + Math.sin(t * 0.9 + u * 3) * 10 * P.sway;
     const d = Math.cos(a);
-    let y = lerp(-26, top, Math.pow(u, 0.92)) * riseK + d * 28 * (1 - u * 0.5);
+    let y = lerp(-40, top, Math.pow(u, 0.92)) * riseK + d * 88 * (1 - u * 0.55);
+    y = Math.min(y, -16 - wid0(u) * 0.3);
     // neck straightens towards the head
     const nk = clamp((u - 0.82) / 0.18);
     x = lerp(x, P.hDX * 0.6, nk * nk);
@@ -106,7 +109,7 @@ function drawBody(ctx, s, P, q, t, sp, hpCrack, flashK) {
   for (const front of [false, true]) {
     const body = [], belly = [], hi = [];
     for (let k = 0; k < NB; k++) { body.push(new Path2D()); belly.push(new Path2D()); hi.push(new Path2D()); }
-    const edge = new Path2D(), plates = new Path2D(), scales = new Path2D(), fins = new Path2D(), shadeP = new Path2D(), cracks = new Path2D();
+    const edge = new Path2D(), plates = new Path2D(), scales = new Path2D(), fins = new Path2D(), shadeP = new Path2D(), cracks = new Path2D(), scorch = new Path2D();
     let any = false;
     for (let i = 0; i < n; i++) {
       const dm = (dep[i] + dep[i + 1]) / 2;
@@ -142,7 +145,12 @@ function drawBody(ctx, s, P, q, t, sp, hpCrack, flashK) {
         const tx = (Lp[i][0] + Lp[j][0]) / 2 - nn[0] * fl + (pts[j][0] - pts[i][0]) * 0.9, ty = (Lp[i][1] + Lp[j][1]) / 2 - nn[1] * fl + (pts[j][1] - pts[i][1]) * 0.9;
         fins.moveTo(Lp[i][0], Lp[i][1]); fins.quadraticCurveTo((Lp[i][0] + tx) / 2 - nn[0] * 5, (Lp[i][1] + ty) / 2 - nn[1] * 5, tx, ty); fins.lineTo(Lp[j][0], Lp[j][1]); fins.closePath();
       }
-      if (hpCrack > 0 && front && i % 5 === 2 && q > 0) pathCrack(cracks, 40 + i, pts[i][0], pts[i][1], i * 1.7, wid[i] * 0.5, 1);
+      if (hpCrack > 0 && front && i % (hpCrack > 1 ? 3 : 4) === 2 && i > 2) pathCrack(cracks, 40 + i, lerp(pts[i][0], Lp[i][0], 0.3), lerp(pts[i][1], Lp[i][1], 0.3), i * 1.7, wid[i] * 0.75, 2);
+      if (s.hp < 0.5 && front && i % 7 === 3 && i > 4 && i < n - 4) {
+        // scorched, scale-stripped patches
+        const r = wid[i] * (0.22 + (0.5 - s.hp) * 0.4), c = lp(Lp[i], pts[i], 0.55);
+        scorch.moveTo(c[0] + r, c[1]); scorch.ellipse(c[0], c[1], r, r * 0.6, Math.atan2(pts[j][1] - pts[i][1], pts[j][0] - pts[i][0]), 0, TAU);
+      }
     }
     if (!any) continue;
     ctx.fillStyle = front ? C.fin : C.finD; ctx.fill(fins);
@@ -154,7 +162,8 @@ function drawBody(ctx, s, P, q, t, sp, hpCrack, flashK) {
     ctx.lineWidth = 10; ctx.strokeStyle = rgba(C.deep, front ? 0.35 : 0.2); ctx.stroke(shadeP);
     if (q > 0) { ctx.lineWidth = 2.2; ctx.strokeStyle = rgba(C.scaleL, front ? 0.75 : 0.35); ctx.stroke(scales); }
     for (let k = 0; k < NB; k++) { ctx.lineWidth = 7; ctx.strokeStyle = rgba(SEGCOL[k].hi, 0.75); ctx.stroke(hi[k]); }
-    if (hpCrack > 0) { ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.stroke(cracks); if (hpCrack > 1) { ctx.lineWidth = 1; ctx.strokeStyle = rgba(C.aura, 0.7); ctx.stroke(cracks); } }
+    if (s.hp < 0.5) { ctx.fillStyle = 'rgba(30,14,10,0.55)'; ctx.fill(scorch); ctx.lineWidth = 2; ctx.strokeStyle = rgba(C.fin, 0.6); ctx.stroke(scorch); }
+    if (hpCrack > 0) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke(cracks); ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.stroke(cracks); if (hpCrack > 1) { ctx.lineWidth = 1.4; ctx.strokeStyle = rgba(C.aura, 0.7); ctx.stroke(cracks); } }
     ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.stroke(edge);
   }
   if (flashK > 0) {
@@ -277,7 +286,14 @@ function drawAntler(ctx, side, s, q, t, broken) {
     ctx.beginPath(); ctx.moveTo(a[0] - side * w0 * 0.2, a[1]); ctx.lineTo(b[0] - side * w1 * 0.2, b[1]); ink(ctx, rgba('#fff6d0', 0.7), Math.max(2, w1 * 0.3));
   };
   seg(base, mid, 16, 12);
-  if (!broken) seg(mid, tip, 12, 7); else seg(mid, [lerp(mid[0], tip[0], 0.45), lerp(mid[1], tip[1], 0.45)], 12, 10);
+  if (!broken) seg(mid, tip, 12, 7);
+  else {
+    const e = [lerp(mid[0], tip[0], 0.45), lerp(mid[1], tip[1], 0.45)];
+    seg(mid, e, 12, 10);
+    // jagged snapped end
+    ctx.beginPath(); ctx.moveTo(e[0] - 9, e[1] + 4); ctx.lineTo(e[0] - 4, e[1] - 7); ctx.lineTo(e[0], e[1] + 1); ctx.lineTo(e[0] + 5, e[1] - 9); ctx.lineTo(e[0] + 9, e[1] + 3); ctx.closePath();
+    ctx.fillStyle = '#fff2c8'; ctx.fill(); ink(ctx, C.ink, 2.2);
+  }
   seg([lerp(base[0], mid[0], 0.5), lerp(base[1], mid[1], 0.5)], [side * 98, -104], 10, 6);
   seg([lerp(mid[0], tip[0], 0.3), lerp(mid[1], tip[1], 0.3)], [side * 40, -168], 9, 5);
   if (!broken) seg([lerp(mid[0], tip[0], 0.7), lerp(mid[1], tip[1], 0.7)], [side * 118, -160], 7, 4);
@@ -291,7 +307,7 @@ function drawWhiskers(ctx, s, P, q, t, wind) {
   for (const side of [-1, 1]) {
     const pts = [];
     let x = side * 50, y = 50;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0, nW = (s.hp < 0.3 && side < 0) ? 5 : 9; i < nW; i++) {
       pts.push([x, y]);
       const u = i / 8;
       x += side * (22 - u * 6) + Math.sin(t * 2.4 + i * 0.7 + side) * 6 * P.whisk + wind * 6;
@@ -324,9 +340,9 @@ function drawHead(ctx, s, P, q, t, glowA, defK, hitK, wind) {
     ctx.fillStyle = vg(ctx, -50, 50, C.finL, C.fin); ctx.fill(); ink(ctx, C.ink, 2.6);
   }
   // lower jaw (opens downwards)
-  const jy = 80 + jaw * 56;
+  const jy = 80 + jaw * 72;
   const jp = new Path2D();
-  jp.moveTo(-44, 52); jp.quadraticCurveTo(-48, jy, -16, jy + 14); jp.quadraticCurveTo(0, jy + 18, 16, jy + 14); jp.quadraticCurveTo(48, jy, 44, 52); jp.closePath();
+  jp.moveTo(-44, jy - 30); jp.quadraticCurveTo(-48, jy + 2, -16, jy + 14); jp.quadraticCurveTo(0, jy + 18, 16, jy + 14); jp.quadraticCurveTo(48, jy + 2, 44, jy - 30); jp.quadraticCurveTo(0, jy - 8, -44, jy - 30); jp.closePath();
   if (jaw > 0.05) {
     ctx.beginPath(); ctx.moveTo(-46, 62); ctx.quadraticCurveTo(0, 74, 46, 62); ctx.lineTo(40, jy + 2); ctx.quadraticCurveTo(0, jy + 14, -40, jy + 2); ctx.closePath();
     ctx.fillStyle = C.mouth; ctx.fill();
@@ -338,13 +354,13 @@ function drawHead(ctx, s, P, q, t, glowA, defK, hitK, wind) {
   ctx.lineWidth = 3.5; ctx.strokeStyle = C.ink; ctx.stroke(jp);
   if (q > 0) { ctx.beginPath(); for (let i = 0; i < 3; i++) { const y = jy - 10 + i * 8; ctx.moveTo(-18 + i * 4, y); ctx.quadraticCurveTo(0, y + 4, 18 - i * 4, y); } ink(ctx, rgba(C.bellyD, 0.8), 1.8); }
   for (const side of [-1, 1]) {
-    ctx.beginPath(); ctx.moveTo(side * 32, jy + 2); ctx.lineTo(side * 28, jy - 20); ctx.lineTo(side * 22, jy + 4); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(side * 34, jy - 16); ctx.lineTo(side * 28, jy - 40); ctx.lineTo(side * 22, jy - 12); ctx.closePath();
     ctx.fillStyle = C.tooth; ctx.fill(); ink(ctx, C.ink, 2);
   }
   // chin beard
   const bs = Math.sin(t * 1.6) * 5 + wind * 8;
-  ctx.beginPath(); ctx.moveTo(-24, jy + 12); ctx.quadraticCurveTo(-22 + bs * 0.4, jy + 56, bs, jy + 84); ctx.quadraticCurveTo(12 + bs * 0.5, jy + 50, 24, jy + 12); ctx.closePath();
-  ctx.fillStyle = vg(ctx, jy, jy + 84, C.mane, C.maneD); ctx.fill(); ink(ctx, C.ink, 2.4);
+  ctx.beginPath(); ctx.moveTo(-16, jy + 14); ctx.quadraticCurveTo(-16 + bs * 0.4, jy + 44, bs, jy + 66); ctx.quadraticCurveTo(8 + bs * 0.5, jy + 40, 16, jy + 14); ctx.closePath();
+  ctx.fillStyle = vg(ctx, jy, jy + 66, C.mane, C.maneD); ctx.fill(); ink(ctx, C.ink, 2.4);
   // skull + long snout with a flared nose pad
   const hp = new Path2D();
   hp.moveTo(0, -82);
@@ -372,6 +388,13 @@ function drawHead(ctx, s, P, q, t, glowA, defK, hitK, wind) {
   if (hitK > 0) { ctx.fillStyle = rgba('#ffffff', 0.4 * hitK); ctx.fillRect(-70, -90, 140, 170); }
   ctx.restore();
   ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.stroke(hp);
+  if (s.hp < 0.6) {
+    // battle scar across the cheek; glows gold when nearly beaten
+    ctx.beginPath(); ctx.moveTo(-62, -12); ctx.lineTo(-48, 2); ctx.lineTo(-52, 6); ctx.lineTo(-34, 24);
+    ink(ctx, rgba(C.ink, 0.85), 5);
+    if (s.hp < 0.3) ink(ctx, rgba(C.aura, 0.8 + 0.2 * Math.sin(t * 6)), 2);
+    for (let k = 0; k < 3; k++) { const u = 0.2 + k * 0.3, x = lerp(-62, -34, u), y = lerp(-12, 24, u); ctx.beginPath(); ctx.moveTo(x - 6, y + 5); ctx.lineTo(x + 6, y - 5); ink(ctx, rgba(C.ink, 0.7), 2); }
+  }
   // big curled nostrils
   for (const side of [-1, 1]) {
     ctx.beginPath(); ctx.ellipse(side * 30, 44, 14, 11, side * 0.3, 0, TAU);
@@ -448,7 +471,7 @@ function drawRoar(ctx, k, hx, hy, t, q) {
   // lightning strikes
   for (let i = 0; i < (q > 0 ? 4 : 2); i++) {
     const on = Math.sin(t * 40 + i * 3) > -0.2 ? 1 : 0.3;
-    const x1 = 160 + i * 130, y0 = -760 + i * 40;
+    const x1 = 300 + i * 120, y0 = -760 + i * 40;
     bolt(ctx, 1000 + i * 7 + Math.floor(t * 12), x1 - 60, y0, x1 + 20, -10, a * on, C.bolt, 7);
   }
   // glyphs of numbers scattered by the roar
@@ -546,10 +569,10 @@ function draw(ctx, s) {
 
   // forelegs from the upper body; right claw holds the pearl (dropped on defeat)
   const ai = Math.round(N * 0.7), base = sp.pts[ai];
-  const AL = drawArm(ctx, [base[0] - 30, base[1] + 4], -1, 0.2 - claw * 0.2, q, t, s.hp);
+  const AL = drawArm(ctx, [neck[0] * 0.5 + base[0] * 0.5 - 56, base[1] + 4], -1, 0.2 - claw * 0.2, q, t, s.hp);
   drawClaw(ctx, AL.W[0], AL.W[1], AL.ang, 0.8, q, t, -1);
   const pearlDropped = defK > 0.3;
-  const AR = drawArm(ctx, [base[0] + 30, base[1] + 4], 1, 0.3 + claw * 0.7, q, t, s.hp);
+  const AR = drawArm(ctx, [neck[0] * 0.5 + base[0] * 0.5 + 56, base[1] + 4], 1, 0.3 + claw * 0.7, q, t, s.hp);
   const px = AR.W[0] + Math.cos(AR.ang) * 30, py = AR.W[1] + Math.sin(AR.ang) * 30 - 14;
   if (!pearlDropped) drawPearl(ctx, px, py, 32, s, q, t, P.glowP * (tAtk >= 0 ? 1 + bump(tAtk) : 1));
   drawClaw(ctx, AR.W[0], AR.W[1], AR.ang, pearlDropped ? 0.8 : 0.35, q, t, 1);
@@ -595,7 +618,7 @@ function draw(ctx, s) {
   // world-space effects
   if (roarK >= 0) {
     drawRoar(ctx, roarK, hx, headY, t, q);
-    if (roarK < 0.25) { ctx.save(); ctx.globalAlpha *= (1 - roarK / 0.25) * 0.35; ctx.fillStyle = '#ffffff'; ctx.fillRect(-1600, -1600, 3200, 1600); ctx.restore(); }
+    if (roarK < 0.3) glow(ctx, hx + 120, headY, 700, '#e8f6ff', 0.55 * (1 - roarK / 0.3));
     shockRing(ctx, 300, -4, 700, win(roarK, 0, 0.8), C.bolt, 12);
   }
   if (tEnter >= 0) {

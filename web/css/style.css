@@ -267,13 +267,13 @@ table.top tr.me { background: rgba(224,180,74,.2); }
 .tool.on { background: linear-gradient(180deg, #e9574b, #a32a20); }
 .tool:hover, .tool:focus-visible { border-color: var(--gold-l); outline: none; }
 .pad.n12 .digit, .pad.n16 .digit { font-size: 1.4rem; border-radius: .6rem; }
-#padwrap.portrait .pad { justify-content: flex-start; }
-#padwrap.portrait .digits { grid-template-columns: repeat(9, 1fr); gap: .3rem; }
-#padwrap.portrait .pad.n4 .digits { grid-template-columns: repeat(4, 1fr); }
-#padwrap.portrait .pad.n6 .digits { grid-template-columns: repeat(6, 1fr); }
-#padwrap.portrait .pad.n12 .digits { grid-template-columns: repeat(6, 1fr); }
-#padwrap.portrait .pad.n16 .digits { grid-template-columns: repeat(8, 1fr); }
-#padwrap.portrait .digit { aspect-ratio: auto; height: min(11vw, 3.6rem); font-size: 1.6rem; }
+#padwrap.stacked .pad { justify-content: flex-start; }
+#padwrap.stacked .digits { grid-template-columns: repeat(9, 1fr); gap: .3rem; }
+#padwrap.stacked .pad.n4 .digits { grid-template-columns: repeat(4, 1fr); }
+#padwrap.stacked .pad.n6 .digits { grid-template-columns: repeat(6, 1fr); }
+#padwrap.stacked .pad.n12 .digits { grid-template-columns: repeat(6, 1fr); }
+#padwrap.stacked .pad.n16 .digits { grid-template-columns: repeat(8, 1fr); }
+#padwrap.stacked .digit { aspect-ratio: auto; height: min(11vw, 3.6rem); font-size: 1.6rem; }
 
 /* speech bubble, banners, toasts */
 #bubbles, #banners, #toasts { position: absolute; inset: 0; pointer-events: none; z-index: 25; }

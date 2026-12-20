@@ -1,7 +1,7 @@
 // DOM user interface: screens, dialogs, HUD, number pad, speech bubbles.
 // Built with a tiny element helper; all text goes through i18n.
 import { t, tr, getLanguage, LANGS, num, dateFmt } from './i18n.js';
-import { VARIANTS, FAMILIES, symbol, dailySeed, dailyVariant } from './sudoku.js';
+import { VARIANTS, FAMILIES, symbol, dailyVariant } from './sudoku.js';
 import * as C from './campaign.js';
 import { CHARACTERS } from './art/characters.js';
 import { Character } from './art/character.js';

@@ -37,7 +37,7 @@ PORT ?= 8080
 run: build
 	$(BIN) -config configs/supersudoku.json -data-dir data -port $(PORT) -sandbox=false -log-level debug
 
-# attract mode: AI against AI, no intro
+# attract mode: the computer solves puzzles on its own, no intro
 demo: build
 	$(BIN) -config configs/supersudoku.json -data-dir data -port $(PORT) -sandbox=false -demo -skip-intro
 

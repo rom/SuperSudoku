@@ -50,16 +50,17 @@ function periodic(ctx, kind) {
 // brighter/longer); pos: pluck position (comb), buzz: sawari / skin buzz;
 // body: membrane thump (shamisen/sanshin skin) in Hz; click: pick noise.
 const KS = {
-  koto:     { dur: 2.6, t60: 2.6, bright: 0.75, damp: 0.5, pos: 0.18, buzz: 0.06, body: 0, click: 0.25 },
-  kotolow:  { dur: 3.0, t60: 3.4, bright: 0.45, damp: 0.5, pos: 0.22, buzz: 0.02, body: 0, click: 0.1 },
-  shamisen: { dur: 1.4, t60: 1.2, bright: 0.95, damp: 0.56, pos: 0.1, buzz: 0.42, body: 190, click: 0.55 },
+  koto:     { dur: 2.2, t60: 2.6, bright: 0.75, damp: 0.5, pos: 0.18, buzz: 0.06, body: 0, click: 0.25 },
+  kotolow:  { dur: 2.6, t60: 3.4, bright: 0.45, damp: 0.5, pos: 0.22, buzz: 0.02, body: 0, click: 0.1 },
+  shamisen: { dur: 1.2, t60: 1.2, bright: 0.95, damp: 0.56, pos: 0.1, buzz: 0.42, body: 190, click: 0.55 },
   sanshin:  { dur: 1.6, t60: 1.4, bright: 0.7, damp: 0.52, pos: 0.15, buzz: 0.14, body: 160, click: 0.3 },
-  upright:  { dur: 2.0, t60: 1.5, bright: 0.25, damp: 0.5, pos: 0.25, buzz: 0, body: 0, click: 0.05 },
+  upright:  { dur: 1.6, t60: 1.5, bright: 0.25, damp: 0.5, pos: 0.25, buzz: 0, body: 0, click: 0.05 },
   guitar:   { dur: 1.2, t60: 1.0, bright: 0.65, damp: 0.5, pos: 0.2, buzz: 0, body: 0, click: 0.12 },
 };
 
 const ksCaches = new WeakMap();
-const KS_CACHE_MAX = 96;
+const KS_CACHE_MAX = 64;
+const KS_MAX_RATE = 32000; // strings are rendered at <= 32 kHz (resampled on playback) to save memory
 
 /** Compute (or fetch) the Karplus-Strong waveform for one pitch. Returns { buffer, rate }. */
 export function ksBuffer(ctx, kind, midi) {
@@ -69,7 +70,7 @@ export function ksBuffer(ctx, kind, midi) {
   let hit = cache.get(key);
   if (hit) { cache.delete(key); cache.set(key, hit); return hit; } // LRU touch
   const K = KS[kind] || KS.koto;
-  const sr = ctx.sampleRate, f = midiToFreq(midi);
+  const sr = Math.min(ctx.sampleRate, KS_MAX_RATE), f = midiToFreq(midi);
   const P = Math.max(4, Math.round(sr / f));
   const rate = (f * P) / sr; // playbackRate that corrects the integer period
   const len = Math.floor(K.dur * sr);
@@ -194,43 +195,43 @@ export function adsr(p, t, a, peak, d, s, tEnd, r) {
 //   vib {rate, depth (cents), delay}, noise {gain, kf|f, q, d, sus} (breath), fm {ratio, index, decay, sus},
 //   trem (Hz), formants [[f, q, g]], ring (ignore note length; decay naturally), slide (semitones from below at attack), oct.
 export const INSTR = {
-  koto: { ks: 'koto', lp: 9, rel: 0.5, gain: 0.55, minRing: 1.2 },
-  kotobass: { ks: 'kotolow', lp: 6, rel: 1.2, gain: 0.6, minRing: 2 },
-  shamisen: { ks: 'shamisen', lp: 14, rel: 0.12, gain: 0.5, minRing: 0.25 },
-  sanshin: { ks: 'sanshin', lp: 10, rel: 0.2, gain: 0.55, minRing: 0.4 },
-  upright: { ks: 'upright', lp: 5, rel: 0.12, gain: 0.95, minRing: 0 },
-  guitar: { ks: 'guitar', lp: 8, rel: 0.08, gain: 0.35, minRing: 0 },
+  koto: { ks: 'koto', lp: 9, rel: 0.5, gain: 0.8, minRing: 1.2 },
+  kotobass: { ks: 'kotolow', lp: 6, rel: 1.2, gain: 0.9, minRing: 2 },
+  shamisen: { ks: 'shamisen', lp: 14, rel: 0.12, gain: 0.65, minRing: 0.25 },
+  sanshin: { ks: 'sanshin', lp: 10, rel: 0.2, gain: 0.7, minRing: 0.4 },
+  upright: { ks: 'upright', lp: 5, rel: 0.12, gain: 1.2, minRing: 0 },
+  guitar: { ks: 'guitar', lp: 8, rel: 0.08, gain: 0.6, minRing: 0 },
   shakuhachi: {
     osc: [['breath', 1, 0, 1], ['triangle', 1, 3, 0.12]], amp: { a: 0.09, d: 0.4, s: 0.8, r: 0.22 },
     filter: { kf: 5, q: 0.6 }, vib: { rate: 4.6, depth: 22, delay: 0.45 },
-    noise: { gain: 0.32, kf: 1.6, q: 1.4, d: 0.18, sus: 0.22 }, slide: -0.7, gain: 0.42,
+    noise: { gain: 0.32, kf: 1.6, q: 1.4, d: 0.18, sus: 0.22 }, slide: -0.7, gain: 0.16,
   },
   fue: {
     osc: [['breath', 1, 0, 1], ['sine', 2, 0, 0.14]], amp: { a: 0.04, d: 0.2, s: 0.85, r: 0.12 },
-    vib: { rate: 6.2, depth: 16, delay: 0.25 }, noise: { gain: 0.18, kf: 2, q: 2.5, d: 0.08, sus: 0.08 }, slide: -0.5, oct: 12, gain: 0.3,
+    vib: { rate: 6.2, depth: 16, delay: 0.25 }, noise: { gain: 0.18, kf: 2, q: 2.5, d: 0.08, sus: 0.08 }, slide: -0.5, oct: 12, gain: 0.13,
   },
   softflute: {
     osc: [['breath', 1, 0, 1]], amp: { a: 0.07, d: 0.3, s: 0.8, r: 0.2 }, vib: { rate: 5, depth: 10, delay: 0.3 },
-    noise: { gain: 0.14, kf: 2, q: 2, d: 0.1, sus: 0.06 }, gain: 0.34,
+    noise: { gain: 0.14, kf: 2, q: 2, d: 0.1, sus: 0.06 }, gain: 0.15,
   },
-  musicbox: { osc: [['sine', 1, 0, 1], ['sine', 3, 0, 0.16], ['sine', 5.95, 0, 0.07], ['sine', 9.2, 0, 0.025]], amp: { a: 0.001, d: 1.5, s: 0, r: 1 }, ring: true, oct: 12, gain: 0.26 },
-  vibes: { osc: [['sine', 1, 0, 1], ['sine', 4, 0, 0.2], ['sine', 10, 0, 0.03]], amp: { a: 0.002, d: 2.4, s: 0, r: 0.5 }, trem: 5.2, gain: 0.36 },
-  epiano: { osc: [['sine', 1, 0, 1], ['sine', 1, 4, 0.45]], fm: { ratio: 1, index: 1.3, decay: 0.55, sus: 0.08 }, filter: { f: 3400, q: 0.4 }, amp: { a: 0.006, d: 2.2, s: 0.05, r: 0.3 }, trem: 4.5, gain: 0.3 },
+  musicbox: { osc: [['sine', 1, 0, 1], ['sine', 3, 0, 0.16], ['sine', 5.95, 0, 0.07], ['sine', 9.2, 0, 0.025]], amp: { a: 0.001, d: 1.5, s: 0, r: 1 }, ring: true, oct: 12, gain: 0.3 },
+  vibes: { osc: [['sine', 1, 0, 1], ['sine', 4, 0, 0.2], ['sine', 10, 0, 0.03]], amp: { a: 0.002, d: 2.4, s: 0, r: 0.5 }, trem: 5.2, gain: 0.24 },
+  epiano: { osc: [['sine', 1, 0, 1], ['sine', 1, 4, 0.45]], fm: { ratio: 1, index: 1.3, decay: 0.55, sus: 0.08 }, filter: { f: 3400, q: 0.4 }, amp: { a: 0.006, d: 2.2, s: 0.05, r: 0.3 }, trem: 4.5, gain: 0.22 },
   citylead: {
     osc: [['sawtooth', 1, -6, 1], ['sawtooth', 1, 6, 0.8], ['square', 0.5, 0, 0.25]], filter: { kf: 3.2, q: 1.6, env: 2.2, ed: 0.2 },
-    amp: { a: 0.02, d: 0.3, s: 0.75, r: 0.15 }, vib: { rate: 5.4, depth: 12, delay: 0.3 }, gain: 0.12,
+    amp: { a: 0.02, d: 0.3, s: 0.75, r: 0.15 }, vib: { rate: 5.4, depth: 12, delay: 0.3 }, gain: 0.16,
   },
-  chip: { osc: [['pulse25', 1, 0, 1]], amp: { a: 0.003, d: 0.12, s: 0.7, r: 0.04 }, vib: { rate: 6, depth: 22, delay: 0.22 }, gain: 0.12 },
-  chip12: { osc: [['pulse12', 1, 0, 1]], amp: { a: 0.002, d: 0.1, s: 0.5, r: 0.03 }, oct: 12, gain: 0.09 },
-  chipbass: { osc: [['triangle', 1, 0, 1]], amp: { a: 0.003, d: 0.1, s: 0.9, r: 0.03 }, gain: 0.5 },
-  synthbass: { osc: [['sawtooth', 1, 0, 1], ['sine', 1, 0, 0.9]], filter: { kf: 2.4, q: 5, env: 4, ed: 0.09 }, amp: { a: 0.004, d: 0.25, s: 0.6, r: 0.06 }, gain: 0.3 },
-  softbass: { osc: [['sine', 1, 0, 1], ['triangle', 1, 0, 0.35]], amp: { a: 0.02, d: 0.8, s: 0.5, r: 0.3 }, gain: 0.5 },
-  lowstrings: { osc: [['sawtooth', 1, -7, 1], ['sawtooth', 1, 7, 1]], filter: { f: 650, q: 0.8 }, amp: { a: 0.08, d: 0.4, s: 0.85, r: 0.3 }, gain: 0.22 },
+  chip: { osc: [['pulse25', 1, 0, 1]], amp: { a: 0.003, d: 0.12, s: 0.7, r: 0.04 }, vib: { rate: 6, depth: 22, delay: 0.22 }, gain: 0.18 },
+  chip12: { osc: [['pulse12', 1, 0, 1]], amp: { a: 0.002, d: 0.1, s: 0.5, r: 0.03 }, oct: 12, gain: 0.2 },
+  chipbass: { osc: [['triangle', 1, 0, 1]], amp: { a: 0.003, d: 0.1, s: 0.9, r: 0.03 }, gain: 0.2 },
+  synthbass: { osc: [['sawtooth', 1, 0, 1], ['sine', 1, 0, 0.9]], filter: { kf: 2.4, q: 5, env: 4, ed: 0.09 }, amp: { a: 0.004, d: 0.25, s: 0.6, r: 0.06 }, gain: 0.13 },
+  softbass: { osc: [['sine', 1, 0, 1], ['triangle', 1, 0, 0.35]], amp: { a: 0.02, d: 0.8, s: 0.5, r: 0.3 }, gain: 0.18 },
+  lowstrings: { osc: [['sawtooth', 1, -7, 1], ['sawtooth', 1, 7, 1]], filter: { f: 650, q: 0.8 }, amp: { a: 0.08, d: 0.4, s: 0.85, r: 0.3 }, gain: 0.16 },
   strings: { osc: [['sawtooth', 1, -9, 1], ['sawtooth', 1, 9, 1]], filter: { f: 1800, q: 0.6 }, amp: { a: 0.4, d: 0.5, s: 0.9, r: 0.7 }, vib: { rate: 5, depth: 6, delay: 0.4 }, gain: 0.09 },
-  warmpad: { osc: [['triangle', 1, -7, 1], ['sawtooth', 1, 7, 0.25]], filter: { f: 1100, q: 0.4 }, amp: { a: 0.7, d: 0.6, s: 0.9, r: 1.1 }, gain: 0.16 },
-  airpad: { osc: [['sine', 1, -5, 1], ['triangle', 1, 5, 0.5], ['sine', 2, 0, 0.12]], amp: { a: 1.1, d: 0.8, s: 0.85, r: 1.6 }, noise: { gain: 0.05, kf: 3, q: 0.8, d: 1, sus: 0.9 }, gain: 0.14 },
-  darkpad: { osc: [['sawtooth', 1, -10, 1], ['sawtooth', 0.5, 10, 0.6]], filter: { f: 680, q: 1.4 }, amp: { a: 0.5, d: 0.6, s: 0.9, r: 0.8 }, gain: 0.1 },
-  choir: { osc: [['sawtooth', 1, -11, 1], ['sawtooth', 1, 11, 1]], formants: [[650, 6, 1], [1080, 7, 0.5], [2650, 8, 0.2]], amp: { a: 0.7, d: 0.5, s: 0.9, r: 1.0 }, vib: { rate: 4.8, depth: 8, delay: 0.3 }, gain: 0.5 },
+  warmpad: { osc: [['triangle', 1, -7, 1], ['sawtooth', 1, 7, 0.25]], filter: { f: 1100, q: 0.4 }, amp: { a: 0.7, d: 0.6, s: 0.9, r: 1.1 }, gain: 0.11 },
+  airpad: { osc: [['sine', 1, -5, 1], ['triangle', 1, 5, 0.5], ['sine', 2, 0, 0.12]], amp: { a: 1.1, d: 0.8, s: 0.85, r: 1.6 }, noise: { gain: 0.05, kf: 3, q: 0.8, d: 1, sus: 0.9 }, gain: 0.1 },
+  darkpad: { osc: [['sawtooth', 1, -10, 1], ['sawtooth', 0.5, 10, 0.6]], filter: { f: 680, q: 1.4 }, amp: { a: 0.5, d: 0.6, s: 0.9, r: 0.8 }, gain: 0.11 },
+  choir: { osc: [['sawtooth', 1, -11, 1], ['sawtooth', 1, 11, 1]], formants: [[650, 6, 1], [1080, 7, 0.5], [2650, 8, 0.2]], amp: { a: 0.7, d: 0.5, s: 0.9, r: 1.0 }, vib: { rate: 4.8, depth: 8, delay: 0.3 }, gain: 0.3 },
   bell: { osc: [['sine', 1, 0, 1], ['sine', 2.0, 0, 0.45], ['sine', 2.76, 0, 0.3], ['sine', 5.4, 0, 0.12], ['sine', 8.9, 0, 0.05]], amp: { a: 0.002, d: 2.4, s: 0, r: 1 }, ring: true, gain: 0.22 },
   chimebar: { osc: [['sine', 1, 0, 1], ['sine', 2.76, 0, 0.25], ['sine', 5.4, 0, 0.08]], amp: { a: 0.002, d: 1.6, s: 0, r: 0.8 }, ring: true, gain: 0.22 },
   mallet: { osc: [['sine', 1, 0, 1], ['sine', 4, 0, 0.15]], amp: { a: 0.002, d: 0.6, s: 0, r: 0.1 }, ring: true, noise: { gain: 0.1, kf: 4, q: 2, d: 0.015 }, gain: 0.45 },
@@ -397,7 +398,7 @@ export const DRUMS = {
   chipkick: (v, o, t, x) => toneHit(v, o, t, { type: 'square', f0: 220, f1: 45, pt: 0.07, peak: x * 0.3, d: 0.14 }),
   chipsnare: (v, o, t, x) => mx(noiseHit(v, o, t, { type: 'bandpass', f: 3000, q: 0.6, peak: x * 0.45, d: 0.12 }),
     toneHit(v, o, t, { type: 'square', f0: 240, f1: 120, pt: 0.04, peak: x * 0.12, d: 0.05 })),
-  chiphat: (v, o, t, x) => noiseHit(v, o, t, { f: 9000, peak: x * 0.2, d: 0.03, rate: 0.5 }),
+  chiphat: (v, o, t, x) => noiseHit(v, o, t, { f: 6500, peak: x * 0.2, d: 0.03, rate: 0.7 }),
   chiptom: (v, o, t, x) => toneHit(v, o, t, { type: 'triangle', f0: 330, f1: 110, pt: 0.1, peak: x * 0.45, d: 0.14 }),
   // --- city-pop kit
   kick: (v, o, t, x) => mx(toneHit(v, o, t, { f0: 140, f1: 46, pt: 0.1, peak: x, d: 0.36 }), noiseHit(v, o, t, { f: 2500, peak: x * 0.1, d: 0.012 })),
@@ -420,11 +421,14 @@ export const DRUMS = {
   rim: (v, o, t, x) => mx(toneHit(v, o, t, { type: 'triangle', f0: 1750, peak: x * 0.25, d: 0.03 }), noiseHit(v, o, t, { type: 'bandpass', f: 2600, q: 3, peak: x * 0.2, d: 0.025 })),
 };
 
+// loudness trims so that a kit sits together (measured RMS of 8 hits)
+const DRUM_TRIM = { odaiko: 0.38, kodaiko: 0.55, kick: 0.55, tomhi: 0.7, tommid: 0.65, tomlo: 0.6, snare: 0.85, mokugyo: 0.8, chiphat: 1.2 };
+
 export function playDrum(ctx, out, t, name, vel, track) {
   const fn = DRUMS[name];
   if (!fn) return false;
   const v = new Voice(ctx, track);
-  const stop = fn(v, out, t, Math.min(1.2, vel));
+  const stop = fn(v, out, t, Math.min(1.2, vel) * (DRUM_TRIM[name] || 1));
   v.end(stop);
   return true;
 }

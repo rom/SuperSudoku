@@ -359,11 +359,14 @@ export class Board {
         if (s.wrong[i]) { ctx.strokeStyle = th.wrong; ctx.lineWidth = cs * 0.04; ctx.beginPath(); ctx.moveTo(-cs * 0.3, cs * 0.3); ctx.lineTo(cs * 0.3, -cs * 0.3); ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1; }
         ctx.restore();
       } else if (s.notes[i]) {
-        ctx.font = noteFont;
-        const pw = r.w / nc, ph = r.h / nr;
+        if (this._labelsFor !== s) { this._labelsFor = s; this._labels = new Set(s.cages.map((c) => Math.min(...c.cells))); }
+        // in a killer cage's first cell the sum sits top left: squeeze the marks below it
+        const lab = this._labels.has(i), top = lab ? r.h * 0.28 : 0, side = lab ? r.w * 0.08 : 0;
+        ctx.font = lab ? `${cs / Math.max(nc, nr) * 0.62}px ${th.hand}, Fredoka, sans-serif` : noteFont;
+        const pw = (r.w - 2 * side) / nc, ph = (r.h - top - side) / nr;
         for (let d = 1; d <= n; d++) {
           if (!(s.notes[i] & (1 << (d - 1)))) continue;
-          const cx = r.x + ((d - 1) % nc + 0.5) * pw, cy = r.y + (Math.floor((d - 1) / nc) + 0.55) * ph;
+          const cx = r.x + side + ((d - 1) % nc + 0.5) * pw, cy = r.y + top + (Math.floor((d - 1) / nc) + 0.55) * ph;
           if (d === selDigit) { ctx.fillStyle = th.same; ctx.beginPath(); ctx.arc(cx, cy - ph * 0.05, Math.min(pw, ph) * 0.46, 0, TAU); ctx.fill(); }
           ctx.fillStyle = th.note;
           ctx.fillText(symbol(d, n), cx, cy);

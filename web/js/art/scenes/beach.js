@@ -43,17 +43,40 @@ function layout(w, h) {
   L.volc = { x: port ? w * 0.2 : Math.max(side * 0.42, w * 0.1), s: port ? u * 0.75 : u };
   L.sun = { x: L.torii.x - ts * 110, y: HY - u * 38 }; // dusk sun, low behind the torii
   L.day = { x: port ? w * 0.82 : w - side * 0.22, y: h * 0.11 };
-  L.moon = { x: port ? w * 0.8 : w - side * 0.25, y: h * 0.12 };
+  L.moon = { x: port ? w * 0.42 : Math.max(side * 0.75, w * 0.16), y: h * 0.11 };
   const ps = port ? u * 0.7 : Math.min(u, side / 380 + u * 0.2);
   L.stall = { x: port ? w * 0.75 : w - side * 0.42, y: h * (port ? 0.92 : 0.865), s: ps };
   L.umb = { x: port ? w * 0.2 : side * 0.5, y: h * (port ? 0.95 : 0.95), s: ps };
   L.pier = { x0: -u * 30, y0: SY + (h - SY) * 0.18, x1: port ? w * 0.36 : side * 0.98, y1: HY + (SY - HY) * 0.32, w0: u * 120, w1: u * 26 };
-  L.tree = { x: w + u * 20, y: h * (port ? 0.82 : 0.8), s: port ? u * 1.0 : u * 1.25 };
+  L.tree = { x: w + u * 30, y: -u * 30, s: port ? u * 0.55 : u * 0.8 };
   L.islets = port
     ? [{ x: w * 0.92, z: 0.18, s: u * 0.7 }]
     : [{ x: L.torii.x + ts * 210, z: 0.24, s: u * 0.9 }, { x: side * 0.12, z: 0.1, s: u * 0.6 }, { x: L.volc.x + u * 330, z: 0.06, s: u * 0.45 }];
   if (side > u * 600) L.islets.push({ x: w - side * 0.95, z: 0.14, s: u * 0.7 });
+  L.umb2 = side > u * 520 ? { x: w - side * 0.95, y: h * 0.91, s: ps * 0.85 } : null;
+  L.occ = occluders(L);
   return L;
+}
+
+/** Sub-paths covering the props that stand in front of the sea, so the sea animation can be clipped around them. */
+function occluders(L) {
+  const list = [];
+  const { x, y, s } = L.stall, W = 250 * s, Hr = 230 * s, ry = y - Hr;
+  list.push((c) => { c.moveTo(x - W * 0.68, ry + 12 * s); c.lineTo(x - W * 0.52, ry - 52 * s); c.lineTo(x + W * 0.52, ry - 52 * s); c.lineTo(x + W * 0.68, ry + 12 * s); c.closePath(); });
+  list.push((c) => c.rect(x - W / 2 - 10 * s, ry + 12 * s, W + 20 * s, Hr - 12 * s));
+  for (const U of [L.umb, L.umb2]) {
+    if (!U) continue;
+    const R = 130 * U.s, tx = U.x - 18 * U.s, ty = U.y - 230 * U.s;
+    list.push((c) => { c.moveTo(tx + R * 1.05, ty + R * 0.05); c.ellipse(tx, ty - R * 0.05, R * 1.05, R * 0.42, -0.12, 0, TAU); c.closePath(); });
+  }
+  const P = L.pier;
+  const at = (t) => { const e = Math.pow(t, 0.8); return [lerp(P.x0, P.x1, e), lerp(P.y0, P.y1, e), lerp(P.w0, P.w1, e)]; };
+  list.push((c) => {
+    for (let i = 0; i <= 8; i++) { const [px, py, pw] = at(i / 8); if (i) c.lineTo(px - pw * 0.12, py - pw * 0.22); else c.moveTo(px - pw * 0.12, py - pw * 0.22); }
+    for (let i = 8; i >= 0; i--) { const [px, py, pw] = at(i / 8); c.lineTo(px + pw * 0.12, py + pw * 0.36); }
+    c.closePath();
+  });
+  return list;
 }
 const seaY = (L, z) => L.HY + (L.SY - L.HY) * z;
 
@@ -216,11 +239,11 @@ function volcano(ctx, L, season, mood, rand) {
   // snow streaks in the gullies
   ctx.strokeStyle = rgba('#ffffff', 0.7); ctx.lineWidth = Math.max(0.6, s * 1.2);
   for (let i = 0; i < 10; i++) { const k = (i / 9 - 0.5); ctx.beginPath(); ctx.moveTo(x + k * half * 1.6, sy - Hv * 0.02); ctx.lineTo(x + k * half * 2.1, sy + Hv * (0.04 + rand() * 0.08)); ctx.stroke(); }
-  ctx.restore();
   // haze at the foot
   const fg = ctx.createLinearGradient(0, HY - Hv * 0.3, 0, HY);
   fg.addColorStop(0, rgba(SEA[mood][0], 0)); fg.addColorStop(1, rgba(SEA[mood][0], 0.65));
   ctx.fillStyle = fg; ctx.fillRect(x - Wv, HY - Hv * 0.3, Wv * 2, Hv * 0.3 + 2);
+  ctx.restore();
   void u;
 }
 
@@ -572,25 +595,26 @@ function umbrella(ctx, U, mood, cols, rand, closed) {
     ctx.strokeStyle = cols[1]; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.moveTo(tx - 10 * s, ty + 50 * s); ctx.lineTo(tx + 10 * s, ty + 56 * s); ctx.stroke();
     return;
   }
-  // canopy: tilted dome in 8 alternating panels
+  // canopy: a tilted dome of alternating panels with a scalloped rim
   ctx.save(); ctx.translate(tx, ty); ctx.rotate(-0.12);
-  const n = 8;
-  for (let i = 0; i < n; i++) {
-    const a0 = Math.PI + (i / n) * Math.PI, a1 = Math.PI + ((i + 1) / n) * Math.PI;
-    const p0 = [Math.cos(a0) * R, Math.sin(a0) * R * 0.18 + R * 0.38], p1 = [Math.cos(a1) * R, Math.sin(a1) * R * 0.18 + R * 0.38];
-    ctx.beginPath(); ctx.moveTo(0, -R * 0.06);
-    ctx.quadraticCurveTo(p0[0] * 0.75, p0[1] * 0.2 - R * 0.12, p0[0], p0[1]);
-    ctx.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + R * 0.08, p1[0], p1[1]);
-    ctx.quadraticCurveTo(p1[0] * 0.75, p1[1] * 0.2 - R * 0.12, 0, -R * 0.06);
+  const n = 12, apex = [0, -R * 0.42];
+  const rim = (a) => [Math.cos(a) * R, R * 0.05 + Math.sin(a) * R * 0.24];
+  const order = Array.from({ length: n }, (_, i) => i).sort((i, j) => Math.sin((i + 0.5) / n * TAU) - Math.sin((j + 0.5) / n * TAU));
+  for (const i of order) {
+    const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU, am = (a0 + a1) / 2;
+    const p0 = rim(a0), p1 = rim(a1), pm = rim(am);
+    ctx.beginPath(); ctx.moveTo(apex[0], apex[1]);
+    ctx.quadraticCurveTo(p0[0] * 0.92, -R * 0.3, p0[0], p0[1]);
+    ctx.quadraticCurveTo(pm[0] * 0.9, pm[1] - R * 0.02, p1[0], p1[1]);
+    ctx.quadraticCurveTo(p1[0] * 0.92, -R * 0.3, apex[0], apex[1]);
     const c = cols[i % 2];
-    const g = ctx.createLinearGradient(-R, 0, R, 0);
-    g.addColorStop(0, shade(c, 0.15)); g.addColorStop(0.6, c); g.addColorStop(1, shade(c, -0.3));
-    ctx.fillStyle = g; ctx.fill();
+    const lightK = 0.5 + 0.5 * Math.cos(am - Math.PI * 1.15);
+    ctx.fillStyle = shade(c, -0.32 + lightK * 0.42 - (Math.sin(am) < 0 ? 0.1 : 0)); ctx.fill();
+    ctx.strokeStyle = rgba('#000000', 0.12); ctx.lineWidth = Math.max(0.5, s); ctx.stroke();
   }
-  // underside shadow rim + finial
-  ctx.strokeStyle = rgba('#000000', 0.2); ctx.lineWidth = Math.max(0.8, 3 * s);
-  ctx.beginPath(); ctx.ellipse(0, R * 0.38, R, R * 0.18, 0, 0, Math.PI); ctx.stroke();
-  ctx.fillStyle = '#f0ece4'; ctx.beginPath(); ctx.arc(0, -R * 0.08, 5 * s, 0, TAU); ctx.fill();
+  // sheen
+  ctx.fillStyle = rgba('#ffffff', 0.18); ctx.beginPath(); ctx.ellipse(-R * 0.35, -R * 0.2, R * 0.3, R * 0.08, -0.3, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f0ece4'; ctx.beginPath(); ctx.arc(apex[0], apex[1] - 3 * s, 5 * s, 0, TAU); ctx.fill();
   ctx.restore();
   void mood; void rand;
 }
@@ -846,7 +870,7 @@ export default {
     ctx.save();
     drawSky(ctx, L, mood, R(1));
     drawSea(ctx, L, mood, R(2));
-    const grade = mood === 'day' ? null : mood === 'dusk' ? [[0, '#ffc8a8'], [0.5, '#e89880'], [1, '#b87a78']] : GRADE[mood];
+    const grade = mood === 'day' ? null : mood === 'dusk' ? [[0, '#ffc8a8'], [0.5, '#e89880'], [1, '#b87a78']] : mood === 'night' ? [[0, '#5a68b0'], [0.6, '#4a5898'], [1, '#3e4a84']] : GRADE[mood];
     gradedLayer(ctx, w, h, grade, (c) => {
       volcano(c, L, season, mood, R(3));
       farShore(c, L, season, R(4));
@@ -866,12 +890,12 @@ export default {
       beach(c, L, season, mood, R(9));
       // seasonal tree at the right edge (pine in summer), framing the torii
       const T = L.tree, r = R(12);
-      if (season === 'summer') pine(c, T.x - T.s * 30, T.y, T.s * 520, r, '#2a5a30', { lean: -0.55, pads: 6 });
-      else seasonTree(c, T.x, T.y, T.s * 560, r, season, { lean: -0.4, depth: 6 });
+      // a seasonal branch reaching in from the top-right corner
+      seasonTree(c, T.x, T.y, T.s * 330, r, season, { lean: -2.05, depth: 5 });
       stall(c, L, season, mood, R(11));
       const closed = mood === 'storm' || season === 'winter';
       umbrella(c, L.umb, mood, ['#e0402a', '#fbf6ee'], R(13), closed);
-      if (L.side > L.u * 520) umbrella(c, { x: L.w - L.side * 0.95, y: L.h * 0.91, s: L.umb.s * 0.85 }, mood, ['#2a6ac8', '#fbf6ee'], R(14), closed);
+      if (L.umb2) umbrella(c, L.umb2, mood, ['#2a6ac8', '#fbf6ee'], R(14), closed);
       gozaPicnic(c, L, season, mood, R(15));
     });
     // emissive lights
@@ -882,7 +906,9 @@ export default {
       (L.pierLamps || []).forEach(([x, y, s]) => { glowAt(ctx, x, y - s * 0.1, s * 0.9, '#ffc070', 0.7 * k, 0.6); });
       // floodlights on the torii
       const T = L.torii;
-      glowAt(ctx, T.x, T.y - 200 * T.s, 260 * T.s, '#ff6a3a', 0.28 * k);
+      glowAt(ctx, T.x, T.y - 200 * T.s, 300 * T.s, '#ff7a4a', 0.4 * k);
+      for (const dx of [-0.3, 0.3]) glowAt(ctx, T.x + dx * 300 * T.s, T.y - 10 * T.s, 60 * T.s, '#ffb060', 0.7 * k, 0.4);
+      glowAt(ctx, L.stall.x, L.stall.y - 150 * L.stall.s, 160 * L.stall.s, '#ffb060', 0.35 * k);
       lightPool(ctx, L.stall.x, L.stall.y, 200 * L.stall.s, 40 * L.stall.s, '#ffb060', 0.35 * k);
       ctx.restore();
     }
@@ -897,6 +923,9 @@ export default {
     const L = anchors(w, h), { u, HY, SY } = L;
     const dpr = dprOf(ctx);
     ctx.save();
+    // everything on the water is clipped around the props standing in front of it
+    const by0 = HY - u * 4, by1 = SY + (h - SY) * 0.32;
+    ctx.beginPath(); ctx.rect(0, by0, w, by1 - by0); L.occ.forEach((f) => f(ctx)); ctx.clip('evenodd');
     // sparkles / glitter paths
     if (mood === 'day') { twinkles(ctx, t, u, [0, w, HY + (SY - HY) * 0.1, SY], { n: 34, size: 7, seed: 13, yPow: 1.4 }); glitter(ctx, L, t, L.day.x, '#ffffff', u * 150, 40, 3); }
     else if (mood === 'dusk') glitter(ctx, L, t, L.sun.x, '#ffd890', u * 150, 70, 5);
@@ -929,6 +958,8 @@ export default {
       ctx.fill();
     }
     shoreWaves(ctx, L, t, mood);
+    ctx.restore();
+    ctx.save();
     // gulls
     if (mood === 'day' || mood === 'dusk') {
       const col = mood === 'dusk' ? '#3a2030' : '#f8f8f8';

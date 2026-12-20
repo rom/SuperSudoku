@@ -193,14 +193,14 @@ const RHY = {
 // Drum patterns: one char per 16th step (12 in 3/4). '.' rest, 1-9 velocity.
 export const STYLES = {
   garden: {
-    gain: 2.2, beats: 4, tempo: [64, 78], scales: ['in', 'yo', 'in', 'hirajoshi'], rhythm: 'calm', tonic: [62, 67],
+    gain: 1.1, beats: 4, tempo: [64, 78], scales: ['in', 'yo', 'in', 'hirajoshi'], rhythm: 'calm', tonic: [62, 67],
     leads: [['koto', 'shakuhachi'], ['shakuhachi', 'koto'], ['koto', 'fue']], comp: ['kotoArp', 'kotoRoll', 'kotoSparse'], pad: 'airpad', bass: 'drone', bassInst: 'kotobass',
     drums: { main: { mokugyo: '....3.......3...' }, b: { mokugyo: '3.......3...2...', shime: '..............2.' }, intro: {} },
     accents: ['shishi', 'chime', 'kane'], reverb: 0.55, density: 0.55, swing: 0,
     mix: { lead: 0.5, lead2: 0.4, comp: 0.3, pad: 0.16, bass: 0.36, drums: 0.4, perc: 0.35, bell: 0.3 },
   },
   castle: {
-    gain: 0.85, beats: 4, tempo: [96, 116], scales: ['in', 'hirajoshi', 'in', 'iwato'], rhythm: 'heroic', tonic: [60, 65], forceHarmony: 'heroic',
+    gain: 0.9, beats: 4, tempo: [96, 116], scales: ['in', 'hirajoshi', 'in', 'iwato'], rhythm: 'heroic', tonic: [60, 65], forceHarmony: 'heroic',
     leads: [['shamisen', 'fue'], ['fue', 'shamisen'], ['shakuhachi', 'shamisen']], comp: ['shamisenOst', 'shamisenOst', 'kotoArp'], pad: 'strings', bass: 'root2', bassInst: 'lowstrings',
     drums: {
       main: { odaiko: '9.......7.......', kodaiko: '....6.......6.5.', shime: '4.3.4.3.4.3.4.34', kane: '6...............' },
@@ -211,7 +211,7 @@ export const STYLES = {
     mix: { lead: 0.46, lead2: 0.36, comp: 0.3, pad: 0.13, bass: 0.36, drums: 0.55, perc: 0.3, bell: 0.3 },
   },
   gameroom: {
-    gain: 1.4, beats: 4, tempo: [132, 150], scales: ['yo', 'majpenta', 'yo', 'in'], rhythm: 'chip', tonic: [64, 69],
+    gain: 0.85, beats: 4, tempo: [132, 150], scales: ['yo', 'majpenta', 'yo', 'in'], rhythm: 'chip', tonic: [64, 69],
     leads: [['chip', 'chip12'], ['chip12', 'chip'], ['chip', 'koto']], comp: ['chipArp', 'chipArp', 'chipStab'], pad: 'none', bass: 'chipOct', bassInst: 'chipbass',
     drums: {
       main: { chipkick: '9.....7...9.....', chipsnare: '....8.......8...', chiphat: '5.3.5.3.5.3.5.33' },
@@ -222,14 +222,14 @@ export const STYLES = {
     mix: { lead: 0.36, lead2: 0.24, comp: 0.2, pad: 0.1, bass: 0.42, drums: 0.4, perc: 0.3, bell: 0.2 },
   },
   livingroom: {
-    gain: 1.9, beats: 3, tempo: [70, 84], scales: ['yo', 'majpenta', 'yo', 'ryukyu'], rhythm: 'waltz', tonic: [65, 71], forceHarmony: 'lullaby',
+    gain: 1.0, beats: 3, tempo: [70, 84], scales: ['yo', 'majpenta', 'yo', 'ryukyu'], rhythm: 'waltz', tonic: [65, 71], forceHarmony: 'lullaby',
     leads: [['musicbox', 'koto'], ['koto', 'softflute'], ['musicbox', 'softflute']], comp: ['musicboxArp', 'kotoWaltz', 'musicboxArp'], pad: 'warmpad', bass: 'waltz', bassInst: 'softbass',
     drums: { main: { clock: '3...2...2...' }, b: { clock: '3...2...2...', suzu: '........2...' }, intro: {} },
     accents: ['chime'], reverb: 0.38, density: 0.6, swing: 0,
     mix: { lead: 0.48, lead2: 0.36, comp: 0.26, pad: 0.15, bass: 0.3, drums: 0.18, perc: 0.3, bell: 0.25 },
   },
   beach: {
-    gain: 1.25, beats: 4, tempo: [104, 118], scales: ['majpenta', 'ryukyu', 'majpenta', 'yo'], rhythm: 'pop', tonic: [62, 68], forceHarmony: 'jpop',
+    gain: 0.9, beats: 4, tempo: [104, 118], scales: ['majpenta', 'ryukyu', 'majpenta', 'yo'], rhythm: 'pop', tonic: [62, 68], forceHarmony: 'jpop',
     leads: [['citylead', 'sanshin'], ['sanshin', 'citylead'], ['citylead', 'epiano']], comp: ['epianoPop', 'epianoPop', 'cityGuitar'], pad: 'warmpad', bass: 'cityPop', bassInst: 'synthbass',
     drums: {
       main: { kick: '9.....6...9.....', snare: '....8.......8...', hat: '5353535353535353', shaker: '..3...3...3...3.' },
@@ -240,7 +240,7 @@ export const STYLES = {
     mix: { lead: 0.42, lead2: 0.32, comp: 0.26, pad: 0.12, bass: 0.44, drums: 0.42, perc: 0.3, bell: 0.2 },
   },
   lounge: {
-    gain: 1.9, beats: 4, tempo: [84, 100], scales: ['minpenta', 'in', 'minpenta', 'hirajoshi'], rhythm: 'jazz', tonic: [60, 66], forceHarmony: 'jazz',
+    gain: 1.0, beats: 4, tempo: [84, 100], scales: ['minpenta', 'in', 'minpenta', 'hirajoshi'], rhythm: 'jazz', tonic: [60, 66], forceHarmony: 'jazz',
     leads: [['shakuhachi', 'vibes'], ['epiano', 'shakuhachi'], ['vibes', 'shakuhachi']], comp: ['jazzComp', 'jazzComp', 'kotoSparse'], pad: 'none', bass: 'walking', bassInst: 'upright',
     drums: {
       main: { ride: '7..57..57..57..5', hatfoot: '....6.......6...', brush: '4.3.4.3.4.3.4.3.' },
@@ -251,7 +251,7 @@ export const STYLES = {
     mix: { lead: 0.44, lead2: 0.32, comp: 0.26, pad: 0.12, bass: 0.48, drums: 0.36, perc: 0.3, bell: 0.22 },
   },
   boss: {
-    gain: 0.5, beats: 4, tempo: [140, 160], scales: ['iwato', 'in', 'hirajoshi'], rhythm: 'heroic', tonic: [60, 64], forceHarmony: 'heroic',
+    gain: 0.75, beats: 4, tempo: [140, 160], scales: ['iwato', 'in', 'hirajoshi'], rhythm: 'heroic', tonic: [60, 64], forceHarmony: 'heroic',
     leads: [['shamisen', 'fue'], ['fue', 'shamisen']], comp: ['shamisenOst16', 'shamisenOst16'], pad: 'darkpad', bass: 'pulse8', bassInst: 'synthbass',
     drums: {
       main: { odaiko: '9...9...9...9...', kodaiko: '..6...6...6.6.66', shime: '5353535353535353', kane: '7.......7.......' },
@@ -262,7 +262,7 @@ export const STYLES = {
     mix: { lead: 0.44, lead2: 0.34, comp: 0.28, pad: 0.12, bass: 0.36, drums: 0.6, perc: 0.3, bell: 0.3 },
   },
   finale: {
-    gain: 0.8, beats: 4, tempo: [112, 120], scales: ['in', 'hirajoshi'], rhythm: 'heroic', tonic: [62, 64], forceHarmony: 'heroic',
+    gain: 0.85, beats: 4, tempo: [112, 120], scales: ['in', 'hirajoshi'], rhythm: 'heroic', tonic: [62, 64], forceHarmony: 'heroic',
     leads: [['shakuhachi', 'koto'], ['fue', 'koto']], comp: ['kotoArp', 'shamisenOst'], pad: 'choir', bass: 'root2', bassInst: 'lowstrings',
     drums: {
       main: { odaiko: '9.......8.......', kodaiko: '....6.....6.6...', shime: '4.3.4.3.4.3.4.34', kane: '7...............' },
@@ -806,10 +806,10 @@ export function trackSong(track, { level = 1, scene, seed = 0 } = {}) {
     case 'boss': return compose('boss', hash('boss', level | 0, scene || '', seed | 0), { label: `boss (level ${level})`, level, scene, boss: true });
     case 'finale': return compose('finale', hash('finale', seed | 0), { label: 'finale', level: 40, boss: true });
     case 'victory':
-      return compose('garden', hash('victory', seed | 0), { label: 'victory', fixed: menuFixed(), tonic: 62 - 12, scale: 'yo', tempo: 104, loop: false, lengthBars: 3, noIntro: true, victory: true, gain: 1.4 });
+      return compose('garden', hash('victory', seed | 0), { label: 'victory', fixed: menuFixed(), tonic: 62 - 12, scale: 'yo', tempo: 104, loop: false, lengthBars: 3, noIntro: true, victory: true, gain: 1.0 });
     case 'menu':
     default:
-      return compose('garden', 20260601, { label: 'menu', fixed: menuFixed(), tonic: 62 - 12, scale: 'yo', tempo: 84, introBars: 2, menu: true, gain: 2.8 });
+      return compose('garden', 20260601, { label: 'menu', fixed: menuFixed(), tonic: 62 - 12, scale: 'yo', tempo: 84, introBars: 2, menu: true, gain: 1.3 });
   }
 }
 

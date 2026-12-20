@@ -810,7 +810,7 @@ function draw(ctx, s) {
 export default {
   id: 'oni',
   name: L('Akaoni', 'Akaoni'),
-  title: L('Red Ogre of the Moonlit Castle', 'Den röda trollet i månskensborgen'),
+  title: L('Red Ogre of the Moonlit Castle', 'Det röda trollet i månskensborgen'),
   bio: L(
     'Akaoni has guarded the castle gate for three hundred years and claims he solved his first Sudoku with his club. He polishes his horns every night, counts his prayer beads twice, and is quite sure no one in Japan is better with numbers.',
     'Akaoni har vaktat borgporten i trehundra år och påstår att han löste sin första sudoku med klubban. Han putsar hornen varje kväll, räknar radbandets pärlor två gånger och är helt säker på att ingen i Japan är bättre på siffror.',

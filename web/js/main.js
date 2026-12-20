@@ -4,13 +4,13 @@ import { loadLanguages, detectLanguage, setLanguage, getLanguage, onLanguage, t,
 import { Store } from './store.js';
 import { Input } from './input.js';
 import { Fx } from './fx.js';
-import { Sudoku, VARIANT_IDS, digitFromKey, parTime, dailySeed, dailyVariant, symbol } from './sudoku.js';
+import { Sudoku, digitFromKey, parTime, dailySeed, dailyVariant, symbol } from './sudoku.js';
 import { Board } from './board.js';
 import { resolveTheme } from './themes.js';
 import * as C from './campaign.js';
-import { Stage, SCENE_IDS, SCENES } from './art/scenes.js';
+import { Stage, SCENE_IDS } from './art/scenes.js';
 import { Character } from './art/character.js';
-import { CHARACTERS, REGULAR } from './art/characters.js';
+import { CHARACTERS } from './art/characters.js';
 import { Audio } from './audio.js';
 import { playFilm } from './cinema.js';
 import { framed, exitToArcade } from './arcade.js';
@@ -152,7 +152,7 @@ class App {
     this.board.layout(board);
     const pw = $('#padwrap');
     Object.assign(pw.style, { left: padRect.x + 'px', top: padRect.y + 'px', width: padRect.w + 'px', height: padRect.h + 'px' });
-    pw.classList.toggle('portrait', !landscape);
+    pw.classList.toggle('stacked', !landscape);
     document.documentElement.style.setProperty('--hud-h', hudH + 'px');
     this.charSpot = landscape
       ? { x: board.x - Math.min(board.x - m, h * 0.3) / 2 - m * 0.5, y: h * 0.97, h: Math.min(h * 0.6, (board.x - m) * 1.9), show: board.x > w * 0.1 }
@@ -780,6 +780,13 @@ class App {
       if (!h) return;
       d.target = h;
       if (b.sel < 0) b.sel = Math.floor(n / 2) * (n + 1);
+      // now and then explain the step, like a teacher at the board
+      if (d.count % 4 === 1 && h.cells && !document.querySelector('#toasts .toast')) {
+        b.hint(h.cell, h.cells);
+        const cell = `${String.fromCharCode(65 + (h.cell % n))}${Math.floor(h.cell / n) + 1}`;
+        UI.toast(t('hint.' + h.reason, { cell, digit: symbol(h.digit, n), house: t('house.' + (h.house || 'box')) }));
+        d.wait = 1.2;
+      }
     }
     // walk the cursor to the target, then write the digit
     const tx = d.target.cell % n, ty = Math.floor(d.target.cell / n);
