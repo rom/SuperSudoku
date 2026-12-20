@@ -1,0 +1,16 @@
+## <summary>SuperSudoku game server.</summary>
+
+########################################
+## <summary>
+##	Read the SuperSudoku configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`supersudoku_read_config',`
+	gen_require(`
+		type supersudoku_etc_t;
+	')
+	read_files_pattern($1, supersudoku_etc_t, supersudoku_etc_t)
+')

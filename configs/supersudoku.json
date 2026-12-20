@@ -1,0 +1,62 @@
+{
+  "listen": "0.0.0.0",
+  "port": 8080,
+  "dataDir": "data",
+  "logLevel": "info",
+  "logFormat": "text",
+  "trustProxyHeaders": false,
+  "trustedProxies": [],
+  "frameAncestors": [
+    "'self'"
+  ],
+  "maxBodyBytes": 16384,
+  "tls": {
+    "enabled": false,
+    "certFile": "",
+    "keyFile": "",
+    "redirectHttpPort": 0,
+    "acmeWebroot": "",
+    "hstsMaxAge": 0,
+    "minVersion": "1.2"
+  },
+  "scores": {
+    "enabled": true,
+    "maxEntries": 10,
+    "submitPerMinute": 6
+  },
+  "game": {
+    "defaultDifficulty": "normal",
+    "variant": "classic",
+    "theme": "chalk",
+    "scenario": "auto",
+    "view": "2d",
+    "language": "auto",
+    "musicVolume": 0.6,
+    "sfxVolume": 0.8,
+    "demoIdle": 60,
+    "demo": false,
+    "skipIntro": false,
+    "unlockAll": false,
+    "startLevel": 1,
+    "aiSpeed": 1,
+    "playerName": "",
+    "exitUrl": ""
+  },
+  "sandbox": {
+    "enabled": true,
+    "user": "supersudoku",
+    "group": "supersudoku",
+    "noNewPrivs": true,
+    "landlock": true,
+    "seccomp": true,
+    "dropCapabilities": true,
+    "strict": false
+  },
+  "timeouts": {
+    "readHeader": "5s",
+    "read": "15s",
+    "write": "30s",
+    "idle": "2m0s",
+    "shutdown": "10s"
+  }
+}

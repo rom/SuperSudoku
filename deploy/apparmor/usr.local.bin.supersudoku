@@ -1,0 +1,43 @@
+# AppArmor profile for the SuperSudoku server (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.supersudoku /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.supersudoku
+abi <abi/3.0>,
+include <tunables/global>
+
+profile supersudoku /usr/local/bin/supersudoku flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=supersudoku,
+
+  /usr/local/bin/supersudoku mr,
+  /etc/supersudoku/ r,
+  /etc/supersudoku/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  owner /var/lib/supersudoku/ rw,
+  owner /var/lib/supersudoku/** rwk,
+  owner /var/lib/private/supersudoku/ rw,
+  owner /var/lib/private/supersudoku/** rwk,
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /** x,
+  deny /etc/supersudoku/** w,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+}
