@@ -153,12 +153,18 @@ the ending with credits. Films are skippable and fully localized.
 
 ## 9. Sound
 
-Music is composed in the browser from a seed per level: Japanese scales
-(in, yo, miyako-bushi and others), voices inspired by koto, shamisen,
-shakuhachi, taiko and bells, with a different style per scene, and separate
-themes for the menu, boss levels, the finale and victory. Sound effects
-(brush ink, paper, wrong-digit thud, gongs, unit chimes, hearts, boss hits)
-are synthesized too. Music, effects and master volume are separate.
+Music is composed in the browser from a seed per level, so every one of the
+40 levels has its own piece: Japanese scales (in, yo, hirajoshi, iwato,
+ryukyu) and pentatonics, an intro and an A/B song form with question-and-
+answer phrases, and an arrangement that changes on every pass. Each scene
+has a style – koto and shakuhachi in the garden, shamisen and taiko at the
+castle, chiptune in the game room, a music-box lullaby in the living room,
+city pop on the beach, swing jazz in the lounge – plus boss and finale
+styles with driving taiko, a hand-written menu theme and a victory sting.
+Plucked strings use Karplus-Strong synthesis; everything else is oscillators
+and noise. Sound effects (brush and wood tap, koto notes, wind chimes, the
+wrong-digit knock, gongs, bells, taiko) are synthesized too. Master, music
+and effects volumes are separate.
 
 ## 10. Accessibility and comfort
 
