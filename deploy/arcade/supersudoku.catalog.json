@@ -1,49 +1,151 @@
 {
   "id": "supersudoku",
   "title": "SuperSudoku",
-  "tagline": "Noughts and crosses, all grown up",
-  "description": "Tic-tac-toe and its whole family: classic 3×3, misère, fading marks, wild X-or-O, 4×4, connect four, gomoku, 3D qubic and ultimate tic-tac-toe. Battle ten characters across a 40-level campaign in a jazz club, a garden, a café, a game room, a living room, a beach, the woods, the jungle, a lounge and a railway station, with a boss every ten levels and a cosmic megaboss at level 40. 2D and 3D boards, six difficulties from Super Easy to Insane, XP, stamina and strength, a demo mode and built-in help.",
-  "genre": "Board game",
+  "tagline": "Fifteen kinds of Sudoku. One year in Japan.",
+  "description": "Classic Sudoku and its whole family: 4×4, 6×6, 9×9, 12×12 and 16×16 grids, diagonal (X), windoku, centre dot, jigsaw, killer, even-odd, anti-knight and anti-king. Four rule sets (standard, paper, zen, time attack), six difficulties from Super Easy to Insane, and a 40-level campaign through a year in Japan: a Japanese garden, a castle, a game room, a living room, a beach and a lounge, with animated hosts, a boss every ten levels and a dragon megaboss at level 40. Daily puzzle, demo mode, hints, pencil marks, film sequences, music and built-in help.",
+  "genre": "Puzzle",
   "released": "2026-12-20",
-  "color": "#ff5277",
+  "color": "#c8102e",
   "cover": "supersudoku.jpg",
-  "players": "1-2",
-  "tags": ["tic-tac-toe", "gomoku", "connect four", "9 variants", "40 levels", "bosses", "2D / 3D", "6 difficulties", "gamepad"],
+  "players": "1",
+  "tags": [
+    "sudoku",
+    "15 variants",
+    "killer",
+    "jigsaw",
+    "16×16",
+    "40 levels",
+    "bosses",
+    "6 difficulties",
+    "gamepad"
+  ],
   "command": "supersudoku",
-  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "args": [
+    "-listen",
+    "{address}",
+    "-port",
+    "{port}",
+    "-data-dir",
+    "{data}",
+    "-trusted-proxies",
+    "127.0.0.1/32,::1/128"
+  ],
   "healthPath": "/healthz",
   "nativeGamepad": true,
   "highScores": {
-    "paths": ["/api/scores?difficulty=all"],
-    "list": "entries", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+    "paths": [
+      "/api/scores?difficulty=all"
+    ],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
     "submitPath": "/api/scores"
   },
   "controls": [
-    { "keys": "Mouse / touch", "action": "Place a mark" },
-    { "keys": "Arrows", "action": "Move the cursor" },
-    { "keys": "Space / Enter", "action": "Place a mark" },
-    { "keys": "U", "action": "Undo" },
-    { "keys": "H", "action": "Hint" },
-    { "keys": "V", "action": "Toggle 2D / 3D view" },
-    { "keys": "Esc", "action": "Pause menu" }
+    {
+      "keys": "Mouse / touch",
+      "action": "Select a cell, tap a digit"
+    },
+    {
+      "keys": "Arrows",
+      "action": "Move the cursor"
+    },
+    {
+      "keys": "1–9, A–G",
+      "action": "Enter a digit"
+    },
+    {
+      "keys": "N",
+      "action": "Pencil marks on/off"
+    },
+    {
+      "keys": "Delete / 0",
+      "action": "Erase"
+    },
+    {
+      "keys": "U / Z",
+      "action": "Undo"
+    },
+    {
+      "keys": "H",
+      "action": "Hint"
+    },
+    {
+      "keys": "Esc",
+      "action": "Pause menu"
+    }
   ],
-  "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyU", "x": "KeyH", "y": "KeyV", "start": "Enter", "select": "Escape" },
-  "source": { "repo": "https://github.com/rom/SuperSudoku", "build": "make build", "install": ["bin/supersudoku:supersudoku"] },
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "Delete",
+    "x": "KeyN",
+    "y": "KeyH",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/SuperSudoku",
+    "build": "make build",
+    "install": [
+      "bin/supersudoku:supersudoku"
+    ]
+  },
   "translations": {
     "sv": {
-      "tagline": "Tre i rad, fast på riktigt",
-      "description": "Tre i rad och hela dess släkt: klassiskt 3×3, misère, blekande markeringar, valfritt X eller O, 4×4, fyra i rad, luffarschack, 3D-qubic och ultimate tre i rad. Möt tio figurer i en kampanj på 40 nivåer på en jazzklubb, i en trädgård, på ett kafé, i ett spelrum, i ett vardagsrum, på en strand, i skogen, i djungeln, i en lounge och på en järnvägsstation, med en boss var tionde nivå och en kosmisk megaboss på nivå 40. 2D- och 3D-bräden, sex svårighetsgrader från Superlätt till Galen, XP, uthållighet och styrka, demoläge och inbyggd hjälp.",
-      "genre": "Brädspel",
-      "players": "1-2",
-      "tags": ["tre i rad", "luffarschack", "fyra i rad", "9 varianter", "40 nivåer", "bossar", "2D / 3D", "6 svårighetsgrader", "handkontroll"],
+      "tagline": "Femton sorters sudoku. Ett år i Japan.",
+      "description": "Klassisk sudoku och hela dess släkt: 4×4, 6×6, 9×9, 12×12 och 16×16, diagonal (X), windoku, mittpunkt, pussel (jigsaw), killer, jämnt-udda, antispringare och antikung. Fyra regeluppsättningar (standard, papper, zen, mot klockan), sex svårighetsgrader från Superlätt till Galen och en kampanj på 40 nivåer genom ett år i Japan: en japansk trädgård, ett slott, ett spelrum, ett vardagsrum, en strand och en lounge, med animerade värdar, en boss var tionde nivå och en drakmegaboss på nivå 40. Dagens pussel, demoläge, tips, anteckningar, filmsekvenser, musik och inbyggd hjälp.",
+      "genre": "Pussel",
+      "players": "1",
+      "tags": [
+        "sudoku",
+        "15 varianter",
+        "killer",
+        "pussel",
+        "16×16",
+        "40 nivåer",
+        "bossar",
+        "6 svårighetsgrader",
+        "handkontroll"
+      ],
       "controls": [
-        { "keys": "Mus / pek", "action": "Sätt en markering" },
-        { "keys": "Piltangenter", "action": "Flytta markören" },
-        { "keys": "Mellanslag / Enter", "action": "Sätt en markering" },
-        { "keys": "U", "action": "Ångra" },
-        { "keys": "H", "action": "Tips" },
-        { "keys": "V", "action": "Växla 2D- / 3D-vy" },
-        { "keys": "Esc", "action": "Pausmeny" }
+        {
+          "keys": "Mus / pek",
+          "action": "Välj en ruta, tryck på en siffra"
+        },
+        {
+          "keys": "Piltangenter",
+          "action": "Flytta markören"
+        },
+        {
+          "keys": "1–9, A–G",
+          "action": "Skriv en siffra"
+        },
+        {
+          "keys": "N",
+          "action": "Anteckningar på/av"
+        },
+        {
+          "keys": "Delete / 0",
+          "action": "Sudda"
+        },
+        {
+          "keys": "U / Z",
+          "action": "Ångra"
+        },
+        {
+          "keys": "H",
+          "action": "Tips"
+        },
+        {
+          "keys": "Esc",
+          "action": "Pausmeny"
+        }
       ]
     }
   }

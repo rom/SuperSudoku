@@ -6,7 +6,7 @@
 # server confines itself again after binding its sockets (Landlock file and
 # network rules, seccomp filter, capability drop, no_new_privs).
 [Unit]
-Description=SuperSudoku - tic-tac-toe, gomoku, connect four and friends (web game server)
+Description=SuperSudoku - Sudoku in fifteen variants (web game server)
 Documentation=file:///usr/local/share/doc/supersudoku/INSTALL.md
 After=network-online.target
 Wants=network-online.target

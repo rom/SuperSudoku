@@ -35,11 +35,9 @@ export class Input {
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { if (e.code !== 'Escape') return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const a = this.actionFor(e.code);
+    if (this.digitHook && this.enabled && this.digitHook(e)) { e.preventDefault(); return; }
     if (!a || !this.enabled) { this.emit('any', e); return; }
-    // let Tab move focus inside dialogs
-    if (a === 'mark' && e.code === 'Tab' && document.querySelector('#ui .dialog')) return;
-    if (a === 'place' && tag === 'BUTTON' && e.code !== 'Space') return; // Enter on a focused button clicks it
-    if (a === 'place' && tag === 'BUTTON') return;
+    if (a === 'place' && tag === 'BUTTON') return; // Space/Enter on a focused button clicks it
     e.preventDefault();
     this.emit(a, e);
   }
@@ -56,14 +54,14 @@ export class Input {
       const map = {
         up: p.buttons[12]?.pressed || ay < -dz, down: p.buttons[13]?.pressed || ay > dz,
         left: p.buttons[14]?.pressed || ax < -dz, right: p.buttons[15]?.pressed || ax > dz,
-        place: p.buttons[0]?.pressed, undo: p.buttons[1]?.pressed, hint: p.buttons[2]?.pressed, view: p.buttons[3]?.pressed,
-        layerDown: p.buttons[4]?.pressed, layerUp: p.buttons[5]?.pressed, mark: p.buttons[6]?.pressed || p.buttons[7]?.pressed,
+        place: p.buttons[0]?.pressed, erase: p.buttons[1]?.pressed, notes: p.buttons[2]?.pressed, hint: p.buttons[3]?.pressed,
+        digitPrev: p.buttons[4]?.pressed, digitNext: p.buttons[5]?.pressed, undo: p.buttons[6]?.pressed, autoNotes: p.buttons[7]?.pressed,
         pause: p.buttons[9]?.pressed, back: p.buttons[8]?.pressed,
       };
       for (const [a, down] of Object.entries(map)) {
         cur[a] = !!down;
         if (down && !prev[a]) { this.repeat[p.index + a] = now + 380; this.emit(a === 'back' ? 'pause' : a, { gamepad: true }); }
-        else if (down && ['up', 'down', 'left', 'right'].includes(a) && now > (this.repeat[p.index + a] || 0)) {
+        else if (down && ['up', 'down', 'left', 'right', 'digitNext', 'digitPrev'].includes(a) && now > (this.repeat[p.index + a] || 0)) {
           this.repeat[p.index + a] = now + 110; this.emit(a, { gamepad: true, repeat: true });
         }
       }

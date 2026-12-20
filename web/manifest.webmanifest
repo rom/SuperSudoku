@@ -1,11 +1,11 @@
 {
   "name": "SuperSudoku",
   "short_name": "SuperSudoku",
-  "description": "Tic-tac-toe and its best variants in a 40-level campaign with bosses.",
+  "description": "Sudoku in fifteen sizes and variants with a 40-level campaign through Japan.",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#16211c",
-  "theme_color": "#16211c",
+  "background_color": "#2a1a10",
+  "theme_color": "#2a1a10",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

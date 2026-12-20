@@ -1,14 +1,14 @@
 // Persistent settings and progress in localStorage (versioned, validated).
-import { START_STATS } from './campaign.js';
-
 const KEY = 'supersudoku.v1';
 
-export const ACTIONS = ['up', 'down', 'left', 'right', 'place', 'layerUp', 'layerDown', 'hint', 'undo', 'view', 'mark', 'pause', 'mute', 'fullscreen', 'help'];
+// Remappable actions. Digits (1-9, and A-G on 12×12 / 16×16 grids) are
+// typed directly and are not remappable, so no default uses the letters A-G.
+export const ACTIONS = ['up', 'down', 'left', 'right', 'place', 'erase', 'notes', 'hint', 'undo', 'autoNotes', 'digitNext', 'digitPrev', 'pause', 'mute', 'fullscreen', 'help'];
 export const DEFAULT_KEYS = {
-  up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
-  place: ['Space', 'Enter'], layerUp: ['PageUp', 'KeyE'], layerDown: ['PageDown', 'KeyQ'],
-  hint: ['KeyH'], undo: ['KeyU', 'Backspace'], view: ['KeyV'], mark: ['Tab', 'KeyT'],
-  pause: ['Escape', 'KeyP'], mute: ['KeyM'], fullscreen: ['KeyF'], help: ['F1'],
+  up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+  place: ['Space', 'Enter'], erase: ['Delete', 'Backspace', 'Digit0'], notes: ['KeyN'], hint: ['KeyH'],
+  undo: ['KeyU', 'KeyZ'], autoNotes: ['KeyK'], digitNext: ['KeyX', 'Period'], digitPrev: ['KeyY', 'Comma'],
+  pause: ['Escape', 'KeyP'], mute: ['KeyM'], fullscreen: ['KeyO'], help: ['F1'],
 };
 
 export function defaults(server = {}) {
@@ -18,32 +18,39 @@ export function defaults(server = {}) {
       name: server.playerName || '',
       difficulty: server.defaultDifficulty || 'normal',
       variant: server.variant || 'classic',
-      theme: server.theme || 'chalk',
+      ruleset: server.ruleset || 'standard',
+      theme: server.theme || 'washi',
       scenario: server.scenario || 'auto',
-      view: server.view || '2d',
       musicVolume: server.musicVolume ?? 0.6,
       sfxVolume: server.sfxVolume ?? 0.8,
       masterVolume: 1,
       muted: false,
-      xColor: '', oColor: '', accent: '',
-      quality: 'auto',         // auto | low | medium | high
+      inkColor: '', accent: '',
+      quality: 'auto',          // auto | low | medium | high
       reducedMotion: false,
       showFps: false,
-      aiSpeed: server.aiSpeed ?? 1,
-      avatar: 'pixel',
+      showTimer: true,
+      highlightPeers: true,
+      highlightSame: true,
+      showConflicts: true,
+      autoRemoveNotes: true,
+      characters: true,
+      bubbles: true,
+      demoSpeed: server.demoSpeed ?? 1,
       keys: structuredClone(DEFAULT_KEYS),
       skipIntro: !!server.skipIntro,
-      bubbles: true,
     },
     progress: {
       unlocked: server.unlockAll ? 40 : Math.max(1, server.startLevel || 1),
-      stars: {},             // level -> 1..3
-      stats: { ...START_STATS },
-      run: null,              // see campaign.newRun
-      seenFilms: {},
+      stars: {},              // level -> 1..3
+      best: {},               // "variant/difficulty" -> {seconds, score}
+      run: null,              // campaign run in progress
+      saved: null,            // free play game in progress
+      daily: {},              // "YYYYMMDD" -> seconds
       introSeen: false,
+      solved: 0,
     },
-    local: [],               // local top list fallback (when the server has none)
+    local: [],                // local top list (when the server has none)
   };
 }
 

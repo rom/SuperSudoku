@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="washi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="SuperSudoku: Sudoku in fifteen sizes and variants (4×4 to 16×16, diagonal, windoku, jigsaw, killer, even-odd, anti-knight...) with a 40-level campaign through Japan, six difficulties, films, music and a top 10.">
+<meta name="theme-color" content="#2a1a10">
+<meta name="color-scheme" content="dark">
+<title>SuperSudoku</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="js/sudoku.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="bg" aria-label="SuperSudoku"></canvas>
+  <div id="padwrap"></div>
+  <div id="bubbles" aria-live="polite"></div>
+  <div id="banners" aria-live="polite"></div>
+  <div id="hud"></div>
+  <div id="ui"></div>
+  <div id="demo" hidden><b>DEMO</b><span>◆</span></div>
+  <div id="spinner" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="film" hidden></canvas>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="fps" hidden></div>
+</div>
+<div id="boot" aria-hidden="true">
+  <div class="boot-logo">数独</div>
+  <div class="boot-title">SuperSudoku</div>
+  <div class="boot-bar"><i></i></div>
+  <div class="boot-msg"></div>
+</div>
+<noscript><p class="noscript">SuperSudoku needs JavaScript.</p></noscript>
+</body>
+</html>
