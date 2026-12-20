@@ -61,6 +61,8 @@ const root = () => $('#ui');
 
 function mount(app, name, build, opts = {}) {
   current = { name, build, opts };
+  // leaving a finished game for any menu clears the board, HUD and pad
+  if (app.game && app.game.over && name !== 'game') app.endGameView();
   app.screen = name;
   const r = root();
   r.replaceChildren();

@@ -255,8 +255,8 @@ class App {
     if (!run) { UI.campaign(this); return; }
     const beaten = run.level - run.startLevel;
     if (beaten <= 0 || run.score <= 0) { UI.campaign(this); return; }
-    await this.submitScore(run);
-    if (!finished) UI.campaign(this);
+    const shown = await this.submitScore(run);
+    if (!finished && !shown) UI.campaign(this);
   }
   async submitScore(run) {
     const entry = { score: run.score, difficulty: run.difficulty, startLevel: run.startLevel, level: run.level - 1, wins: run.wins, losses: run.losses, seconds: Math.round(run.seconds) };
@@ -277,7 +277,7 @@ class App {
       }
       if (rank) UI.toast(t('scores.rank', { rank }));
       UI.scores(this, { difficulty: entry.difficulty, highlight: { name, score: entry.score } });
-      resolve();
+      resolve(true);
     }));
   }
 
@@ -509,6 +509,7 @@ class App {
   toggleNotes() { const g = this.game; if (!g) return; g.notesMode = !g.notesMode; this.sfx('note'); UI.padRefresh(this); }
   enter(d, forceNote = false) {
     const g = this.game, s = g.s, i = this.board.sel;
+    if (g.over || g.locked) return;
     if (i < 0 || s.isGiven(i)) { this.sfx('wrong', { pitch: 1.4 }); return; }
     if (g.notesMode || forceNote) {
       if (s.values[i]) return;
@@ -555,7 +556,7 @@ class App {
     g.hearts--;
     this.sfx('heart');
     UI.hudTick(this, true);
-    if (g.hearts <= 0) setTimeout(() => this.fail('hearts'), 500);
+    if (g.hearts <= 0) { g.locked = true; setTimeout(() => this.fail('hearts'), 500); }
   }
   erase() {
     const g = this.game, i = this.board.sel;
@@ -641,7 +642,7 @@ class App {
     const flawless = g.s.mistakes === 0;
     const score = C.levelScore(L.n, run.difficulty, g.hearts, flawless, tb, g.s.hints);
     const stars = flawless && g.s.hints === 0 ? 3 : g.s.mistakes <= 1 && g.s.hints <= 1 ? 2 : 1;
-    run.score += score; run.wins++; run.seconds += g.seconds; run.level = L.n + 1;
+    run.score += score; g.runScore = run.score; run.wins++; run.seconds += g.seconds; run.level = L.n + 1;
     const p = this.store.progress;
     p.stars[L.n] = Math.max(p.stars[L.n] || 0, stars);
     p.unlocked = Math.max(p.unlocked, Math.min(40, L.n + 1));

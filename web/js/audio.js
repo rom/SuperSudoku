@@ -152,8 +152,9 @@ class SongPlayer {
       else playDrum(ctx, out, t, e.x, e.v, tr);
       return;
     }
-    if (s.parts[e.p] === 'none') return;
-    const inst = INSTR[s.parts[e.p]] || INSTR.koto;
+    const instName = e.inst || s.parts[e.p];
+    if (instName === 'none') return;
+    const inst = INSTR[instName] || INSTR.koto;
     const opts = e.bend || e.slide ? { bend: e.bend, slide: e.slide } : null;
     if (e.ns) {
       const k = 1 / Math.sqrt(e.ns.length);

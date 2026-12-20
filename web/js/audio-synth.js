@@ -195,7 +195,7 @@ export function adsr(p, t, a, peak, d, s, tEnd, r) {
 //   vib {rate, depth (cents), delay}, noise {gain, kf|f, q, d, sus} (breath), fm {ratio, index, decay, sus},
 //   trem (Hz), formants [[f, q, g]], ring (ignore note length; decay naturally), slide (semitones from below at attack), oct.
 export const INSTR = {
-  koto: { ks: 'koto', lp: 9, rel: 0.5, gain: 0.8, minRing: 1.2 },
+  koto: { ks: 'koto', lp: 9, rel: 0.5, gain: 0.95, minRing: 1.2 },
   kotobass: { ks: 'kotolow', lp: 6, rel: 1.2, gain: 0.9, minRing: 2 },
   shamisen: { ks: 'shamisen', lp: 14, rel: 0.12, gain: 0.65, minRing: 0.25 },
   sanshin: { ks: 'sanshin', lp: 10, rel: 0.2, gain: 0.7, minRing: 0.4 },
