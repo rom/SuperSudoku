@@ -93,7 +93,7 @@ async function main() {
       await page.click('text=Top 10'); await page.click('.tabs >> text=Normal').catch(() => {}); await shot(page, 'top10');
       await page.keyboard.press('Escape'); await page.waitForTimeout(500);
     }
-    if (want('title-sv')) { await page.click('.flag >> text=SV'); await shot(page, 'title-sv', 1200); }
+    if (want('title-sv')) { await page.click('#lang-flags [lang=sv]'); await shot(page, 'title-sv', 1200); }
     await ctx.close();
   }
 

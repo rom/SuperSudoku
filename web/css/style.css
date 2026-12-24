@@ -40,7 +40,6 @@ body.filming #ui, body.filming #hud, body.filming #padwrap, body.filming #bubble
 #ui > .screen-game { pointer-events: none; }
 .screen { position: absolute; inset: 0; overflow: auto; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); animation: screenin .35s ease-out; scrollbar-width: thin; }
 @keyframes screenin { from { opacity: 0; transform: translateY(.6rem); } }
-.corner { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); z-index: 5; }
 
 /* flags */
 .flags { display: flex; gap: .45rem; }
@@ -329,3 +328,18 @@ table.top tr.me { background: rgba(224,180,74,.2); }
 }
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { .level.current, #demo { animation: none; } }
+
+/* Keep the corner of the language flags (flags.css) free: the HUD moves left
+   of them, and on narrow screens menus and dialogs start below them. */
+body.filming #lang-flags { visibility: hidden; }
+body:has(#lang-flags:not([hidden])) .hud { padding-right: calc(92px + env(safe-area-inset-right, 0px)); }
+@media (max-width: 940px) and (min-height: 461px) {
+  .dialog-back { padding-top: calc(50px + env(safe-area-inset-top, 0px)); }
+}
+@media (max-width: 1260px) and (min-height: 461px) {
+  .screen:has(> header.bar) { top: calc(46px + env(safe-area-inset-top, 0px)); padding-top: 4px; }
+  .screen > header.bar { padding-right: 0; }
+}
+@media (max-width: 480px) {
+  body:has(#lang-flags:not([hidden])) .hud .what { display: none; }
+}
