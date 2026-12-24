@@ -45,7 +45,7 @@ as a catalog game.
   synthesized sound effects. No audio files.
 - **Pencil marks, candidates, undo, hints that explain the logic**, highlighting,
   six colour themes (including high contrast), a daily puzzle and a **demo mode**.
-- **English and Swedish**, switched with the flag in the corner or in the settings.
+- **English and Swedish**, switched with the flags in the top right corner or in the settings.
 - **Every input**: mouse, touch, keyboard (all keys remappable) and gamepad.
 - **Responsive** from a 360 px phone in portrait to a 4K TV.
 - **Built-in help** about the game, the rules, every variant, rule sets, controls

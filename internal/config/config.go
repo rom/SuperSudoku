@@ -92,7 +92,7 @@ type Game struct {
 	// Scenario is the default background for free play ("auto" = changes
 	// with the variant).
 	Scenario string `json:"scenario"`
-	// Language is "auto" (browser), "en" or "sv".
+	// Language is for browsers that prefer none of the game's: "auto" (English), "en" or "sv".
 	Language    string  `json:"language"`
 	MusicVolume float64 `json:"musicVolume"`
 	SfxVolume   float64 `json:"sfxVolume"`
@@ -348,7 +348,7 @@ func Register(fs *flag.FlagSet, cfg *Config) *Flags {
 	str("theme", "default theme: "+strings.Join(Themes, ", "), &cfg.Game.Theme)
 	str("scenario", "default scenario: "+strings.Join(Scenarios, ", "), &cfg.Game.Scenario)
 	str("ruleset", "default rule set: "+strings.Join(Rulesets, ", "), &cfg.Game.Ruleset)
-	str("language", "default language: auto, en, sv", &cfg.Game.Language)
+	str("language", "language for browsers that prefer none of these: auto (= English), en, sv", &cfg.Game.Language)
 	float("music-volume", "default music volume 0..1", &cfg.Game.MusicVolume)
 	float("sfx-volume", "default sound effect volume 0..1", &cfg.Game.SfxVolume)
 	integer("demo-idle", "seconds on the title screen before the demo starts (0 = never)", &cfg.Game.DemoIdle)

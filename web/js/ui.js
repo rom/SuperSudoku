@@ -10,6 +10,7 @@ import { THEMES, THEME_IDS } from './themes.js';
 import { ACTIONS, DEFAULT_KEYS } from './store.js';
 import { keyLabel } from './input.js';
 import { framed } from './arcade.js';
+import { showFlags } from './langflags.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -44,9 +45,11 @@ const FLAGS = {
   sv: 'viewBox="0 0 60 36"><clipPath id="fs"><rect width="60" height="36" rx="4"/></clipPath><g clip-path="url(#fs)"><rect width="60" height="36" fill="#006AA7"/><path d="M0,18h60M22,0v36" stroke="#FECC00" stroke-width="7"/></g>',
 };
 
-/** Language flag buttons (top level, every menu screen, and in the settings). */
-export function flags(app, big = false) {
-  return h('div.flags' + (big ? '.big' : ''), { role: 'group', 'aria-label': t('settings.language') },
+export const flagSVG = (l) => `<svg ${FLAGS[l]}</svg>`;
+
+/** Language flag buttons in the settings. */
+function flags(app) {
+  return h('div.flags.big', { role: 'group', 'aria-label': t('settings.language') },
     LANGS.map((l) => h('button.flag' + (getLanguage() === l ? '.on' : ''), {
       title: t('lang.' + l), 'aria-label': t('lang.' + l), 'aria-pressed': String(getLanguage() === l),
       onclick: () => app.setLanguage(l),
@@ -70,7 +73,7 @@ function mount(app, name, build, opts = {}) {
   const el = build(app, opts);
   el.classList.add('screen', 'screen-' + name);
   r.append(el);
-  if (name !== 'game') r.append(h('div.corner', flags(app)));
+  showFlags(name !== 'game');
   focusFirst(el);
 }
 function focusFirst(el) {
@@ -84,18 +87,21 @@ let app0 = null;
 /** Re-render after a language change. */
 export function refresh(app) {
   if (current) {
-    if (dialogs.length) { const d = dialogs[dialogs.length - 1]; closeDialog(true); if (d.reopen) d.reopen(); }
-    else mount(app, current.name, current.build, current.opts);
+    const d = dialogs[dialogs.length - 1];
+    mount(app, current.name, current.build, current.opts);
+    d?.reopen();
   }
   if (app.game) { hud(app); pad(app); }
 }
 
-export function dialog(app, cls, content, { onClose, reopen, closable = true } = {}) {
+/** reopen shows the dialog again (after a change of language). */
+export function dialog(app, cls, content, { onClose, reopen, closable = true }) {
   const back = h('div.dialog-back', { onclick: (e) => { if (e.target === back && closable) closeDialog(); } });
   const d = h('div.dialog.' + cls, { role: 'dialog', 'aria-modal': 'true' }, content);
   back.append(d);
   root().append(back);
   dialogs.push({ el: back, onClose, reopen, closable });
+  showFlags(true);
   focusFirst(d);
   app.sfx('open');
   return d;
@@ -103,6 +109,7 @@ export function dialog(app, cls, content, { onClose, reopen, closable = true } =
 export function closeDialog(silent = false) {
   const d = dialogs.pop();
   if (!d) return false;
+  showFlags(dialogs.length > 0 || current?.name !== 'game');
   d.el.classList.add('closing');
   setTimeout(() => d.el.remove(), 160);
   if (!silent && typeof d.onClose === 'function') d.onClose();
@@ -289,8 +296,7 @@ export function campaign(app) {
   });
 }
 
-function newRun(app, level) {
-  let diff = app.store.settings.difficulty;
+function newRun(app, level, diff = app.store.settings.difficulty) {
   const d = dialog(app, 'newrun', [
     h('h3', t('campaign.newRun')),
     h('p', t('campaign.newRunText', { level })),
@@ -299,7 +305,7 @@ function newRun(app, level) {
     h('div.actions',
       btn(t('ui.cancel'), () => closeDialog(), { cls: 'ghost' }),
       btn(t('campaign.start'), () => { closeDialog(true); app.newRun(level, diff); briefing(app, level); }, { cls: 'primary', autofocus: true })),
-  ]);
+  ], { reopen: () => newRun(app, level, diff) });
   return d;
 }
 
@@ -308,7 +314,7 @@ function confirmEndRun(app) {
     h('h3', t('campaign.endRun')), h('p', t('campaign.endRunText')),
     h('div.actions', btn(t('ui.cancel'), () => closeDialog(), { cls: 'ghost', autofocus: true }),
       btn(t('campaign.endRunYes'), () => { closeDialog(true); app.endRun(); }, { cls: 'danger' })),
-  ]);
+  ], { reopen: () => confirmEndRun(app) });
 }
 
 export function briefing(app, n) {
@@ -507,16 +513,17 @@ export function pauseMenu(app) {
       g.mode !== 'demo' ? btn(t('ui.restart'), () => { closeDialog(true); app.restart(); }, { icon: '↺' }) : null,
       btn(t('ui.quit'), () => { closeDialog(true); app.quitGame(); }, { icon: '⌂' }),
       framed ? btn(t('menu.exitArcade'), () => app.exit(), { icon: '⏏', cls: 'ghost' }) : null),
-  ], { onClose: () => app.resume() });
+  ], { onClose: () => app.resume(), reopen: () => pauseMenu(app) });
 }
 function rulesCard(app) {
   const id = app.game.s.p.variant;
   dialog(app, 'rules', [h('h3', variantName(id)), h('div.vrule', variantIcon(id, 96), h('p', t('rules.' + id))), h('p', t('rules.basic')),
-    h('div.actions', btn(t('ui.ok'), () => closeDialog(), { cls: 'primary', autofocus: true }))], { onClose: () => app.resume() });
+    h('div.actions', btn(t('ui.ok'), () => closeDialog(), { cls: 'primary', autofocus: true }))], { onClose: () => app.resume(), reopen: () => rulesCard(app) });
 }
 
-/** Level / puzzle solved. r: {title, lines:[[label,value]], total, stars, actions:[[label, fn, primary]]} */
-export function results(app, r) {
+/** Level / puzzle solved. make() returns {title, lines:[[label,value]], total, stars, actions:[[label, fn, primary]]} */
+export function results(app, make) {
+  const r = make();
   dialog(app, 'results' + (r.fail ? '.fail' : ''), [
     h('h3', r.title),
     r.sub ? h('p', r.sub) : null,
@@ -524,7 +531,7 @@ export function results(app, r) {
     h('table.lines', r.lines.map(([a, b]) => h('tr', h('td', a), h('td', b)))),
     r.total != null ? h('div.total', h('small', t('results.total')), h('b.count', { dataset: { to: String(r.total) } }, '0')) : null,
     h('div.actions', r.actions.map(([label, fn, primary], i) => btn(label, () => { closeDialog(true); fn(); }, { cls: primary ? 'primary' : 'ghost', autofocus: i === r.actions.length - 1 || primary }))),
-  ], { closable: false });
+  ], { closable: false, reopen: () => results(app, make) });
   countUp();
 }
 function countUp() {
@@ -535,8 +542,8 @@ function countUp() {
   requestAnimationFrame(step);
 }
 
-export function askName(app, score, onDone) {
-  const input = h('input', { type: 'text', maxlength: 16, value: app.store.settings.name || '', autofocus: true, 'aria-label': t('scores.name'), autocomplete: 'nickname' });
+export function askName(app, score, onDone, name = app.store.settings.name || '') {
+  const input = h('input', { type: 'text', maxlength: 16, value: name, autofocus: true, 'aria-label': t('scores.name'), autocomplete: 'nickname' });
   const msg = h('p.err');
   const submit = () => {
     const v = input.value.trim();
@@ -546,7 +553,7 @@ export function askName(app, score, onDone) {
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   dialog(app, 'askname', [h('h3', t('scores.newEntry')), h('p', t('scores.yourScore', { score: num(score) })), input, msg,
-    h('div.actions', btn(t('ui.skip'), () => { closeDialog(true); onDone(null); }, { cls: 'ghost' }), btn(t('scores.submit'), submit, { cls: 'primary' }))], { closable: false });
+    h('div.actions', btn(t('ui.skip'), () => { closeDialog(true); onDone(null); }, { cls: 'ghost' }), btn(t('scores.submit'), submit, { cls: 'primary' }))], { closable: false, reopen: () => askName(app, score, onDone, input.value) });
 }
 
 // ------------------------------------------------------------ top 10
@@ -556,9 +563,9 @@ export async function scores(app, opts = {}) {
   app.stage.set('lounge', 'night', 3, 'winter');
   app.setCast('tsuru');
   const body = h('div.scorebody', h('p.loading', t('ui.loading')));
-  mount(app, 'scores', () => h('div.scores', header(app, t('scores.title')),
+  mount(app, 'scores', () => { load(); return h('div.scores', header(app, t('scores.title')),
     seg([['all', t('scores.all')], ...C.DIFFICULTIES.map((d) => [d, t('difficulty.' + d)])], diff, (v) => { diff = v; load(); }, 'wrap tabs'),
-    body));
+    body); });
   async function load() {
     body.replaceChildren(h('p.loading', t('ui.loading')));
     let entries = [];
@@ -574,7 +581,6 @@ export async function scores(app, opts = {}) {
       h('tbody', entries.map((e, i) => h('tr' + (opts.highlight && e.name === opts.highlight.name && e.score === opts.highlight.score ? '.me' : ''),
         h('td.rank', i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1)), h('td', e.name), h('td.num', num(e.score)), h('td', t('difficulty.' + e.difficulty)), h('td.num', String(e.level)), h('td', e.date ? dateFmt(e.date) : ''))))));
   }
-  load();
 }
 
 // ------------------------------------------------------------ settings
@@ -589,7 +595,7 @@ export function settings(app, opts = {}) {
     const tabBar = h('div.seg.tabs', tabs.map((x) => h('button' + (x === tab ? '.on' : ''), { onclick: () => { tab = x; app.sfx('select'); rebuild(); } }, t('settings.tab.' + x))));
     if (tab === 'general') {
       content.append(
-        row(t('settings.language'), flags(app, true)),
+        row(t('settings.language'), flags(app)),
         row(t('settings.name'), h('input', { type: 'text', maxlength: 16, value: st.name, oninput: (e) => { st.name = e.target.value.trim(); save(); } })),
         row(t('settings.difficulty'), seg(C.DIFFICULTIES.map((x) => [x, t('difficulty.' + x)]), st.difficulty, (v) => { st.difficulty = v; save(); }, 'wrap')),
         row(t('ui.ruleset'), seg(['standard', 'paper', 'zen', 'timeattack'].map((x) => [x, t('ruleset.' + x)]), st.ruleset, (v) => { st.ruleset = v; save(); }, 'wrap')),

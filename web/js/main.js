@@ -15,6 +15,7 @@ import { Audio } from './audio.js';
 import { playFilm } from './cinema.js';
 import { framed, exitToArcade } from './arcade.js';
 import * as UI from './ui.js';
+import { mountFlags } from './langflags.js';
 
 const $ = (s) => document.querySelector(s);
 const SCENE_HOST = { garden: 'kitsune', castle: 'nekomaru', gameroom: 'tanuki', livingroom: 'obaachan', beach: 'kai', lounge: 'tsuru' };
@@ -48,8 +49,9 @@ class App {
     await loadLanguages().catch(() => {});
     this.store = new Store(this.cfg);
     const st = this.store.settings;
-    setLanguage(st.language && st.language !== 'auto' ? st.language : (this.cfg.language && this.cfg.language !== 'auto' ? this.cfg.language : detectLanguage()));
+    setLanguage(st.language && st.language !== 'auto' ? st.language : detectLanguage(this.cfg.language));
     onLanguage(() => { document.title = 'SuperSudoku'; UI.refresh(this); });
+    mountFlags({ names: { en: 'English', sv: 'Svenska' }, draw: UI.flagSVG, current: getLanguage, onChange: onLanguage, pick: (l) => this.setLanguage(l) });
     if (bootMsg) bootMsg.textContent = t('ui.loading');
     this.input = new Input(() => this.store.settings.keys);
     this.input.on((a, e) => this.onAction(a, e));
@@ -84,7 +86,7 @@ class App {
   // ------------------------------------------------------------ settings, language, sound
   setLanguage(l) {
     this.store.settings.language = l || 'auto'; this.store.save();
-    setLanguage(l || detectLanguage());
+    setLanguage(l || detectLanguage(this.cfg.language));
     this.sfx('select');
   }
   applySettings() {
@@ -628,13 +630,13 @@ class App {
     this.store.progress.solved++;
     if (g.mode === 'daily') this.store.progress.daily[dailySeed()] = secs;
     this.store.save();
-    UI.results(this, {
+    UI.results(this, () => ({
       title: g.mode === 'daily' ? t('results.dailyDone') : t('results.solved'),
       sub: record ? t('results.record') : null,
       stars: g.s.mistakes === 0 && g.s.hints === 0 ? 3 : g.s.mistakes <= 2 ? 2 : 1,
       lines: [[t('hud.time'), UI.clock(secs)], [t('results.mistakes'), String(g.s.mistakes)], [t('results.hints'), String(g.s.hints)], [t('results.best'), UI.clock(record ? secs : best.seconds)]],
       actions: [[t('ui.menu'), () => UI.title(this)], ...(g.mode === 'free' ? [[t('results.another'), () => this.startFree({ ...g.freeOpts, seed: undefined }), true]] : [[t('ui.ok'), () => UI.title(this), true]])],
-    });
+    }));
   }
   async levelWon(g) {
     const L = g.level, run = this.store.progress.run;
@@ -650,7 +652,7 @@ class App {
     if (!this.store.settings.reducedMotion) await this.playFilm('clear', { level: L.n });
     if (this.game !== g) return;
     const m = C.MULT[run.difficulty];
-    const lines = [
+    const lines = () => [
       [t('results.base'), num(C.levelBase(L.n))],
       [t('results.hearts', { n: g.hearts }), '+' + num(C.HEART_BONUS * g.hearts)],
       [t('results.flawless'), flawless ? '+' + C.FLAWLESS_BONUS : '—'],
@@ -659,13 +661,13 @@ class App {
       [t('results.hints'), g.s.hints ? '−' + C.HINT_COST * g.s.hints : '0'],
     ];
     const last = L.n === 40;
-    UI.results(this, {
+    UI.results(this, () => ({
       title: L.boss ? t('results.bossDown', { name: tr(CHARACTERS[L.host].name) }) : t('results.levelDone', { n: L.n }),
-      stars, lines, total: score,
+      stars, lines: lines(), total: score,
       actions: last
         ? [[t('results.finale'), async () => { await this.playFilm('ending'); this.store.progress.run = run; await this.endRun(true); }, true]]
         : [[t('ui.menu'), () => UI.campaign(this)], [t('results.next'), () => UI.briefing(this, L.n + 1), true]],
-    });
+    }));
   }
   fail(reason) {
     const g = this.game;
@@ -679,7 +681,7 @@ class App {
     if (g.mode === 'campaign' && run) { run.losses++; run.seconds += g.seconds; this.store.save(); }
     setTimeout(() => {
       if (this.game !== g) return;
-      UI.results(this, {
+      UI.results(this, () => ({
         fail: true,
         title: t('results.fail.' + reason),
         sub: t('results.failSub'),
@@ -687,7 +689,7 @@ class App {
         actions: g.mode === 'campaign'
           ? [[t('campaign.endRun'), () => this.endRun()], [t('ui.menu'), () => UI.campaign(this)], [t('ui.retry'), () => this.startLevel(g.level.n), true]]
           : [[t('ui.menu'), () => UI.title(this)], [t('ui.retry'), () => this.restart(), true]],
-      });
+      }));
     }, 1200);
   }
   pause(showMenu = true) {
@@ -825,4 +827,4 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const app = new App();
 window.__supersudoku = app; // for tests and screenshots
-app.boot().catch((e) => { console.error(e); const m = $('#boot .boot-msg'); if (m) m.textContent = 'Error: ' + e.message; });
+app.boot().catch((e) => { console.error(e); const m = $('#boot .boot-msg'); if (m) m.textContent = 'Error · Fel: ' + e.message; });
